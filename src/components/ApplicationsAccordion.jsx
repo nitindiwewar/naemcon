@@ -49,6 +49,11 @@ export function ApplicationsAccordion({ categories, categoryCounts, onNavigate }
             return (
               <div
                 key={cat.id}
+                onMouseEnter={() => {
+                  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                    setActiveId(cat.id);
+                  }
+                }}
                 className={`overflow-hidden rounded-2xl border transition-all duration-300 ${
                   isOpen
                     ? "border-navy bg-paper lg:flex-[5]"

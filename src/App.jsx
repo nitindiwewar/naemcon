@@ -19,13 +19,13 @@ import { Footer } from "./components/Footer.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
 import { PageTransition } from "./components/PageTransition.jsx";
 import { CommandPalette } from "./components/CommandPalette.jsx";
+import { RequestQuoteModal } from "./components/RequestQuoteModal.jsx";
 import { HomePage } from "./pages/HomePage.jsx";
 import { ProductsPage } from "./pages/ProductsPage.jsx";
 import { ProductDetailPage } from "./pages/ProductDetailPage.jsx";
 import { ApplicationsPage } from "./pages/ApplicationsPage.jsx";
 import { ToolsPage } from "./pages/ToolsPage.jsx";
 import { ManufacturersPage } from "./pages/ManufacturersPage.jsx";
-import { RequestQuotePage } from "./pages/RequestQuotePage.jsx";
 
 const INITIAL_FILTERS = {
   search: "",
@@ -81,6 +81,8 @@ export default function App() {
   const [filters, setFilters] = useState(() => parseFiltersFromSearch(search));
   const [viewMode, setViewMode] = useState("grid");
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [quotePartId, setQuotePartId] = useState("");
   const searchInputRef = useRef(null);
 
   // Global keyboard shortcut: Ctrl+K / Cmd+K or "/" opens Command Palette
@@ -133,6 +135,41 @@ export default function App() {
     );
     return matched ? matched.id : "";
   }, [path, search]);
+
+  const handleAppNavigate = useCallback(
+    (to, options) => {
+      const url = new URL(to, window.location.origin);
+      if (url.pathname.replace(/\/+$/, "") === "/request-quote") {
+        const rawPart = url.searchParams.get("part") || "";
+        const lowerPart = rawPart.toLowerCase();
+        const matchedPart = PRODUCTS.find(
+          (product) =>
+            product.id.toLowerCase() === lowerPart ||
+            product.partNumber.toLowerCase() === lowerPart
+        );
+        setQuotePartId(matchedPart?.id || "");
+        setQuoteModalOpen(true);
+        return;
+      }
+
+      setQuoteModalOpen(false);
+      navigate(to, options);
+    },
+    [navigate]
+  );
+
+  useEffect(() => {
+    if (path !== "/request-quote") return;
+    setQuotePartId(initialRfqPartId);
+    setQuoteModalOpen(true);
+  }, [path, initialRfqPartId]);
+
+  const closeQuoteModal = useCallback(() => {
+    setQuoteModalOpen(false);
+    if (path === "/request-quote") {
+      navigate("/", { replace: true, preserveScroll: true });
+    }
+  }, [navigate, path]);
 
   // Update browser tab title per page
   useEffect(() => {
@@ -198,14 +235,14 @@ export default function App() {
   );
 
   const renderPage = () => {
-    if (path === "/") {
+    if (path === "/" || path === "/request-quote") {
       return (
         <HomePage
           products={PRODUCTS}
           categories={CATEGORIES}
           manufacturers={MANUFACTURERS}
           categoryCounts={categoryCounts}
-          onNavigate={navigate}
+          onNavigate={handleAppNavigate}
         />
       );
     }
@@ -227,7 +264,7 @@ export default function App() {
           viewMode={viewMode}
           onChangeViewMode={setViewMode}
           searchInputRef={searchInputRef}
-          onNavigate={navigate}
+          onNavigate={handleAppNavigate}
         />
       );
     }
@@ -253,7 +290,7 @@ export default function App() {
           category={category}
           manufacturer={manufacturer}
           relatedProducts={relatedProducts}
-          onNavigate={navigate}
+          onNavigate={handleAppNavigate}
         />
       );
     }
@@ -264,7 +301,7 @@ export default function App() {
         <ApplicationsPage
           products={PRODUCTS}
           initialSystemId={params.get("system") || ""}
-          onNavigate={navigate}
+          onNavigate={handleAppNavigate}
         />
       );
     }
@@ -273,7 +310,7 @@ export default function App() {
       return (
         <ToolsPage
           products={PRODUCTS}
-          onNavigate={navigate}
+          onNavigate={handleAppNavigate}
         />
       );
     }
@@ -285,17 +322,6 @@ export default function App() {
           manufacturerCounts={manufacturerCounts}
           activeManufacturer={filters.manufacturer}
           onViewManufacturerProducts={handleViewManufacturerProducts}
-        />
-      );
-    }
-
-    if (path === "/request-quote") {
-      return (
-        <RequestQuotePage
-          products={PRODUCTS}
-          manufacturers={MANUFACTURERS}
-          initialPartId={initialRfqPartId}
-          onNavigate={navigate}
         />
       );
     }
@@ -330,6 +356,36 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen min-w-0 flex-col overflow-x-clip bg-white text-ink">
+      <div aria-hidden="true" className="site-corner-wash">
+        <svg className="corner-circuit corner-circuit-top-left" viewBox="0 0 240 240" fill="none">
+          <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M75 18v30m25-36v36m25-36v36m25-30v30M75 192v30m25-24v36m25-36v36m25-30v30M18 75h30m-36 25h36m-36 25h36m-30 25h30m144-75h30m-36 25h36m-36 25h36m-30 25h30" />
+            <rect x="48" y="48" width="144" height="144" rx="12" />
+            <rect x="69" y="69" width="102" height="102" rx="7" />
+            <path d="M86 86h68v68H86zM98 86v68m18-68v68m18-68v68M86 98h68m-68 18h68m-68 18h68" />
+            <path d="M48 100H28V76H9m183 64h18v-24h24M100 48V32H82V9m40 183v18h26v13" />
+            <circle cx="120" cy="120" r="10" fill="#C4AA78" stroke="none" />
+            <circle cx="9" cy="76" r="3" fill="currentColor" stroke="none" />
+            <circle cx="231" cy="116" r="3" fill="currentColor" stroke="none" />
+            <circle cx="82" cy="9" r="3" fill="currentColor" stroke="none" />
+            <circle cx="168" cy="233" r="3" fill="currentColor" stroke="none" />
+          </g>
+        </svg>
+        <svg className="corner-circuit corner-circuit-bottom-right" viewBox="0 0 240 240" fill="none">
+          <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M75 18v30m25-36v36m25-36v36m25-30v30M75 192v30m25-24v36m25-36v36m25-30v30M18 75h30m-36 25h36m-36 25h36m-30 25h30m144-75h30m-36 25h36m-36 25h36m-30 25h30" />
+            <rect x="48" y="48" width="144" height="144" rx="12" />
+            <rect x="69" y="69" width="102" height="102" rx="7" />
+            <path d="M86 86h68v68H86zM98 86v68m18-68v68m18-68v68M86 98h68m-68 18h68m-68 18h68" />
+            <path d="M48 100H28V76H9m183 64h18v-24h24M100 48V32H82V9m40 183v18h26v13" />
+            <circle cx="120" cy="120" r="10" fill="#C4AA78" stroke="none" />
+            <circle cx="9" cy="76" r="3" fill="currentColor" stroke="none" />
+            <circle cx="231" cy="116" r="3" fill="currentColor" stroke="none" />
+            <circle cx="82" cy="9" r="3" fill="currentColor" stroke="none" />
+            <circle cx="168" cy="233" r="3" fill="currentColor" stroke="none" />
+          </g>
+        </svg>
+      </div>
       <a
         href="#main-content"
         className="fixed -top-24 left-4 z-[999] rounded bg-navy px-4 py-2.5 text-sm font-bold text-white transition-[top] duration-150 focus:top-3"
@@ -341,7 +397,7 @@ export default function App() {
 
       <Header
         currentPath={isKnownRoute ? path : ""}
-        onNavigate={navigate}
+        onNavigate={handleAppNavigate}
         onOpenPalette={() => setPaletteOpen(true)}
       />
 
@@ -353,14 +409,23 @@ export default function App() {
         </div>
       </main>
 
-      <Footer categories={CATEGORIES} onNavigate={navigate} />
+      <Footer categories={CATEGORIES} onNavigate={handleAppNavigate} />
 
       <CommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         products={PRODUCTS}
         manufacturers={MANUFACTURERS}
-        onNavigate={navigate}
+        onNavigate={handleAppNavigate}
+      />
+
+      <RequestQuoteModal
+        open={quoteModalOpen}
+        products={PRODUCTS}
+        manufacturers={MANUFACTURERS}
+        initialPartId={quotePartId}
+        onClose={closeQuoteModal}
+        onNavigate={handleAppNavigate}
       />
     </div>
   );

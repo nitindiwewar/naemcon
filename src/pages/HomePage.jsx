@@ -17,9 +17,20 @@ export function HomePage({
   categoryCounts,
   onNavigate,
 }) {
-  const manufacturerMap = Object.fromEntries(manufacturers.map((m) => [m.id, m]));
+  const categoryMap = Object.fromEntries(categories.map((c) => [c.id, c.shortName]));
   const carouselParts = products.filter((p) =>
-    ["ax-n900", "ax-g650", "ax-rf28", "ax-ad32", "ax-lp5x"].includes(p.id)
+    [
+      "ax-n900",
+      "ax-m420",
+      "ax-g650",
+      "ax-s1200",
+      "ax-rf28",
+      "ax-op400",
+      "ax-lp5x",
+      "ax-mr64",
+      "ax-ad32",
+      "ax-imu6",
+    ].includes(p.id)
   );
   const flagship = products.find((p) => p.id === "ax-n900") || products[0];
   const secondary = products.find((p) => p.id === "ax-g650") || products[1];
@@ -36,51 +47,65 @@ export function HomePage({
         productCount={products.length}
         categoryCount={categories.length}
         manufacturerCount={manufacturers.length}
+        categories={categories}
+        manufacturers={manufacturers}
         onNavigate={onNavigate}
       />
 
       <BrandTicker categories={categories} manufacturers={manufacturers} />
 
-      {/* Editorial White-Space Overview Band + Large Wafer Lithography Plate */}
-      <section id="overview" className="border-b border-line bg-white py-10 md:py-14">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <Reveal variant="left" className="mb-7 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7">
-              <div className="animate-rule-draw gold-rule-gradient mb-4 h-[2px] w-14 rounded-full" aria-hidden="true" />
-              <h2 className="m-0 font-display text-[clamp(1.85rem,3.4vw,2.65rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-navy">
-                A calm, technical catalog built for clear component selection.
-              </h2>
-            </div>
-            <div className="lg:col-span-5">
-              <p className="m-0 text-[0.98rem] leading-[1.68] text-ink-secondary">
-                Compare device families, inspect electrical ratings and package outlines, review
-                manufacturer details, and prepare structured quote drafts without checkout clutter.
-              </p>
-            </div>
+      {/* Compact Editorial Overview Split */}
+      <section id="overview" className="border-b border-line bg-white py-9 md:py-12">
+        <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+          <Reveal variant="left" className="lg:col-span-6">
+            <div className="animate-rule-draw gold-rule-gradient mb-3.5 h-[2px] w-12 rounded-full" aria-hidden="true" />
+            <h2 className="m-0 font-display text-[clamp(1.6rem,2.6vw,2.15rem)] font-semibold leading-[1.15] tracking-[-0.022em] text-navy">
+              A calm, technical catalog built for clear component selection.
+            </h2>
+            <p className="mb-0 mt-3 max-w-[52ch] text-[0.94rem] leading-[1.64] text-ink-secondary">
+              Compare device families, inspect electrical ratings and package outlines, review
+              manufacturer details, and prepare structured quote drafts without checkout clutter.
+            </p>
+            <dl className="m-0 mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4">
+              <div>
+                <dt className="text-[0.7rem] text-ink-muted">Catalog Parts</dt>
+                <dd className="tabular-mono m-0 mt-0.5 text-[1.05rem] font-semibold text-navy">
+                  {products.length}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[0.7rem] text-ink-muted">Device Families</dt>
+                <dd className="tabular-mono m-0 mt-0.5 text-[1.05rem] font-semibold text-navy">
+                  {categories.length}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[0.7rem] text-ink-muted">Manufacturers</dt>
+                <dd className="tabular-mono m-0 mt-0.5 text-[1.05rem] font-semibold text-navy">
+                  {manufacturers.length}
+                </dd>
+              </div>
+            </dl>
           </Reveal>
 
-          <Reveal variant="zoom" delay={90}>
-            <figure className="m-0 overflow-hidden rounded-3xl border border-line bg-navy-deep shadow-[0_20px_54px_rgba(12,31,58,0.12)]">
-              <div className="relative aspect-[16/7] min-h-[220px] w-full overflow-hidden">
+          <Reveal variant="right" delay={80} className="lg:col-span-6">
+            <figure className="m-0 overflow-hidden rounded-2xl border border-line bg-navy-deep shadow-[0_14px_34px_rgba(12,31,58,0.1)]">
+              <div className="relative aspect-[16/10] max-h-[290px] w-full overflow-hidden">
                 <img
                   src={SITE_MEDIA.waferMacro.src}
                   alt={SITE_MEDIA.waferMacro.alt}
                   loading="lazy"
                   decoding="async"
-                  className="block h-full w-full object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.03]"
+                  className="block h-full w-full object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.04]"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071222]/55 via-transparent to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071222]/50 via-transparent to-transparent"
                 />
               </div>
-              <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-white px-6 py-4 text-[0.8rem] text-ink-secondary">
-                <span className="font-semibold text-navy">
-                  {SITE_MEDIA.waferMacro.caption}
-                </span>
-                <span className="tabular-mono text-[0.72rem] text-gold-text">
-                  {products.length} catalog entries · {categories.length} families
-                </span>
+              <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-white px-4 py-2.5 text-[0.75rem] text-ink-secondary">
+                <span className="font-medium text-navy">{SITE_MEDIA.waferMacro.caption}</span>
+                <span className="tabular-mono text-[0.7rem] text-gold-text">Ref. silicon</span>
               </figcaption>
             </figure>
           </Reveal>
@@ -100,7 +125,7 @@ export function HomePage({
       <Reveal variant="zoom">
         <FeaturedCarousel
           products={carouselParts}
-          manufacturerMap={manufacturerMap}
+          categoryMap={categoryMap}
           onNavigate={onNavigate}
         />
       </Reveal>

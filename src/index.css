@@ -1,40 +1,42 @@
+@import url("https://fonts.cdnfonts.com/css/neue-montreal");
+@import url("https://api.fontshare.com/v2/css?f[]=satoshi@400,500&display=swap");
 @import "tailwindcss";
 
 @theme {
-  /* Dark navy editorial stages (NAEMCON blue identity) */
-  --color-navy-deep: #071222;
-  --color-navy: #0c1f3a;
-  --color-navy-soft: #132d52;
+  /* Precision in Motion palette */
+  --color-navy-deep: #102442;
+  --color-navy: #102442;
+  --color-navy-soft: #1649b8;
 
   /* Crisp light gallery surfaces */
-  --color-paper: #f4f7fb;
-  --color-well: #ebf1f8;
+  --color-paper: #f1f5fa;
+  --color-well: #f1f5fa;
 
   /* Cobalt & accent blues */
-  --color-brand: #154c91;
-  --color-brand-hover: #0f3b72;
-  --color-brand-mid: #2866b2;
-  --color-brand-wash: #eaf1fb;
-  --color-brand-border: #b6cbe3;
+  --color-brand: #1649b8;
+  --color-brand-hover: #102442;
+  --color-brand-mid: #1649b8;
+  --color-brand-wash: #f1f5fa;
+  --color-brand-border: #b8c8df;
 
   /* Hairlines */
-  --color-line: #d8e1ed;
-  --color-line-strong: #b2c3d8;
+  --color-line: #d9e3ef;
+  --color-line-strong: #b8c8df;
 
-  /* Restrained brushed gold */
-  --color-gold: #a07d24;
-  --color-gold-text: #7d6016;
-  --color-gold-dark: #c9a74a;
-  --color-gold-soft: #d9bd71;
-  --color-gold-wash: #fbf7ec;
-  --color-gold-border: #e0d0a0;
+  /* Champagne gold accent */
+  --color-gold: #c4aa78;
+  --color-gold-text: #c4aa78;
+  --color-gold-dark: #c4aa78;
+  --color-gold-soft: #c4aa78;
+  --color-gold-wash: #f1f5fa;
+  --color-gold-border: #c4aa78;
 
   /* High-contrast slate inks */
-  --color-ink: #122133;
-  --color-ink-secondary: #41536a;
+  --color-ink: #102442;
+  --color-ink-secondary: #102442;
   --color-ink-muted: #5d7088;
-  --color-ink-inverse: #f4f7fb;
-  --color-ink-inverse-muted: #adc1d9;
+  --color-ink-inverse: #ffffff;
+  --color-ink-inverse-muted: #f1f5fa;
 
   /* Status tones */
   --color-ok: #1b6844;
@@ -42,9 +44,9 @@
   --color-warn: #875d12;
   --color-warn-wash: #faf2e0;
 
-  /* Curated semiconductor catalog typography pairing (Google Fonts + robust fallbacks) */
-  --font-display: "Plus Jakarta Sans", "Avenir Next", "Avenir", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  /* Final NAMECON typography pairing */
+  --font-display: "Neue Montreal", "Avenir Next", "Avenir", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-sans: "Satoshi", "Avenir Next", "Avenir", "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", "SF Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
 }
 
@@ -60,6 +62,7 @@
     background-color: #ffffff;
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-weight: 400;
     font-size: 16px;
     line-height: 1.6;
     font-optical-sizing: auto;
@@ -72,13 +75,38 @@
   h1,
   h2,
   h3,
-  h4 {
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-display);
+    font-weight: 400;
     text-wrap: balance;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400 !important;
+  }
+
+  header nav,
+  header nav a,
+  #mobile-nav-drawer,
+  #mobile-nav-drawer a {
+    font-family: var(--font-sans);
+    font-weight: 400;
   }
 
   button {
     cursor: pointer;
+    font-family: var(--font-sans);
+    font-weight: 500;
+  }
+
+  .btn-motion,
+  .btn-soft,
+  [role="button"] {
+    font-family: var(--font-sans);
+    font-weight: 500;
   }
 
   button:focus-visible,
@@ -90,6 +118,348 @@
   [tabindex]:focus-visible {
     outline: 2px solid var(--color-gold-dark);
     outline-offset: 2px;
+  }
+}
+
+.site-corner-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 30rem 25rem at 0% 0%, rgba(16, 36, 66, 0.28) 0%, rgba(22, 73, 184, 0.12) 36%, transparent 78%),
+    radial-gradient(ellipse 30rem 25rem at 100% 0%, rgba(22, 73, 184, 0.2) 0%, rgba(16, 36, 66, 0.08) 38%, transparent 78%),
+    radial-gradient(ellipse 32rem 26rem at 0% 100%, rgba(22, 73, 184, 0.18) 0%, rgba(16, 36, 66, 0.08) 38%, transparent 78%),
+    radial-gradient(ellipse 32rem 26rem at 100% 100%, rgba(16, 36, 66, 0.28) 0%, rgba(22, 73, 184, 0.12) 36%, transparent 78%);
+}
+
+.corner-circuit {
+  position: absolute;
+  width: clamp(14rem, 22vw, 20rem);
+  height: auto;
+  opacity: 0.3;
+}
+
+.corner-circuit-top-left {
+  top: -5rem;
+  left: -5rem;
+  color: rgba(16, 36, 66, 0.62);
+  transform: rotate(-12deg);
+}
+
+.corner-circuit-bottom-right {
+  right: -5rem;
+  bottom: -5rem;
+  color: rgba(22, 73, 184, 0.62);
+  transform: rotate(168deg);
+}
+
+@media (max-width: 767px) {
+  .site-corner-wash {
+    background:
+      radial-gradient(ellipse 14rem 12rem at 0% 0%, rgba(16, 36, 66, 0.22) 0%, rgba(22, 73, 184, 0.09) 38%, transparent 78%),
+      radial-gradient(ellipse 14rem 12rem at 100% 0%, rgba(22, 73, 184, 0.16) 0%, rgba(16, 36, 66, 0.06) 40%, transparent 78%),
+      radial-gradient(ellipse 15rem 13rem at 0% 100%, rgba(22, 73, 184, 0.15) 0%, rgba(16, 36, 66, 0.06) 40%, transparent 78%),
+      radial-gradient(ellipse 15rem 13rem at 100% 100%, rgba(16, 36, 66, 0.22) 0%, rgba(22, 73, 184, 0.09) 38%, transparent 78%);
+  }
+
+  .corner-circuit {
+    width: 12rem;
+    opacity: 0.22;
+  }
+
+  .corner-circuit-top-left {
+    top: -4rem;
+    left: -4rem;
+  }
+
+  .corner-circuit-bottom-right {
+    right: -4rem;
+    bottom: -4rem;
+  }
+}
+
+.processor-intro {
+  animation: processorIntro 2.8s cubic-bezier(0.18, 0.72, 0.2, 1) both;
+  will-change: transform, opacity;
+}
+
+.chip-aura-ring {
+  top: 9%;
+  width: clamp(300px, 70vw, 860px);
+  aspect-ratio: 1;
+  box-shadow:
+    0 0 90px rgba(121, 170, 211, 0.16),
+    inset 0 0 90px rgba(255, 255, 255, 0.56);
+}
+
+@keyframes processorIntro {
+  from {
+    opacity: 0.4;
+    transform: translateY(138px) scale(0.88) rotateX(-10deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0);
+  }
+}
+
+.processor-stage {
+  transform-style: preserve-3d;
+  transform-origin: 50% 58%;
+  transition: transform 80ms linear;
+  will-change: transform, bottom;
+}
+
+.hero-core-light {
+  background: radial-gradient(
+    circle,
+    rgba(255, 196, 82, 0.58) 0%,
+    rgba(244, 193, 111, 0.38) 19%,
+    rgba(196, 170, 120, 0.22) 42%,
+    rgba(196, 170, 120, 0) 72%
+  );
+  filter: blur(5px);
+  mix-blend-mode: normal;
+  scale: 0.92;
+  animation: heroCorePulse 3s ease-in-out infinite;
+  will-change: filter, scale;
+}
+
+@keyframes heroCorePulse {
+  0%, 100% { filter: blur(5px); scale: 0.92; }
+  50% { filter: blur(8px); scale: 1.08; }
+}
+
+.processor-shadow {
+  background: radial-gradient(ellipse, rgba(32, 67, 99, 0.42) 0%, rgba(69, 117, 155, 0.16) 48%, transparent 72%);
+  filter: blur(16px);
+  transform: rotateX(62deg) translateZ(-40px);
+}
+
+.processor-layer {
+  position: absolute;
+  left: 8%;
+  width: 84%;
+  height: 70%;
+  transform-style: preserve-3d;
+  transition: transform 80ms linear;
+  will-change: transform;
+}
+
+.processor-heatsink {
+  top: 8%;
+  z-index: 4;
+}
+
+.processor-die {
+  left: 18%;
+  top: 20%;
+  z-index: 3;
+  width: 64%;
+  height: 48%;
+}
+
+.processor-transistors {
+  left: 22%;
+  top: 27%;
+  z-index: 2;
+  width: 56%;
+  height: 42%;
+}
+
+.processor-substrate {
+  left: 5%;
+  top: 31%;
+  z-index: 1;
+  width: 90%;
+  height: 58%;
+}
+
+.processor-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 7%;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 22px 38px rgba(27, 59, 86, 0.22),
+    0 4px 9px rgba(28, 61, 91, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.92);
+}
+
+.processor-metal {
+  border: 2px solid rgba(196, 170, 120, 0.58);
+  background:
+    linear-gradient(145deg, rgba(255,255,255,0.94), transparent 24%),
+    linear-gradient(135deg, #dce6ed 0%, #aebbc5 46%, #eef4f7 74%, #8e9da8 100%);
+}
+
+.processor-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.38;
+  background-image:
+    repeating-linear-gradient(115deg, transparent 0 3px, rgba(82,104,119,0.09) 3px 4px),
+    linear-gradient(90deg, transparent 0 80%, rgba(255,255,255,0.72) 92%, transparent 100%);
+}
+
+.processor-mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #526875;
+  transform: rotate(-1deg);
+  text-shadow: 0 1px rgba(255, 255, 255, 0.72);
+}
+
+.processor-mark strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 4.8rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.processor-mark span {
+  margin-top: 0.55em;
+  font-family: var(--font-sans);
+  font-size: clamp(0.65rem, 1.25vw, 1.2rem);
+  letter-spacing: 0.08em;
+}
+
+.processor-die-face {
+  border: 1px solid #1649B8;
+  background: linear-gradient(145deg, #1649B8 0%, #102442 68%, #09182F 100%);
+  border-radius: 4%;
+  box-shadow:
+    0 12px 24px rgba(10, 44, 55, 0.32),
+    inset 0 0 18px rgba(126, 203, 220, 0.12);
+}
+
+.die-grid,
+.transistor-pattern,
+.substrate-circuit {
+  position: absolute;
+  inset: 8%;
+  border: 1px solid rgba(117, 205, 215, 0.24);
+  background-image:
+    linear-gradient(rgba(128, 218, 226, 0.15) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(128, 218, 226, 0.15) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+.die-core {
+  position: absolute;
+  inset: 28%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8%;
+  border: 1px solid rgba(196, 170, 120, 0.7);
+  background: rgba(5, 29, 36, 0.82);
+}
+
+.die-core span {
+  border-right: 1px solid rgba(117, 205, 215, 0.22);
+  background: linear-gradient(90deg, transparent, rgba(94, 180, 220, 0.32), transparent);
+}
+
+.processor-transistor-face {
+  border: 1px solid rgba(42, 115, 126, 0.8);
+  border-radius: 4%;
+  background: linear-gradient(135deg, #173b43, #071d25);
+}
+
+.transistor-pattern {
+  inset: 5%;
+  background-size: 5px 5px;
+  background-image:
+    linear-gradient(rgba(88, 201, 214, 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(88, 201, 214, 0.28) 1px, transparent 1px);
+}
+
+.energy-pulse {
+  position: absolute;
+  left: 12%;
+  top: 46%;
+  width: 76%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #82d7e8, #ffffff, #82d7e8, transparent);
+  box-shadow: 0 0 12px rgba(111, 211, 231, 0.9);
+  animation: energyPulse 2.4s ease-in-out infinite;
+}
+
+.processor-substrate-face {
+  border: 2px solid #C4AA78;
+  border-radius: 5%;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.12), transparent 30%),
+    linear-gradient(145deg, #28515b 0%, #102f38 65%, #091e25 100%);
+  box-shadow:
+    0 18px 30px rgba(12, 42, 50, 0.28),
+    inset 0 0 18px rgba(196, 170, 120, 0.12);
+}
+
+.substrate-circuit {
+  inset: 9%;
+  border-color: rgba(196, 170, 120, 0.24);
+  background-size: 11px 11px;
+  background-image:
+    linear-gradient(rgba(196, 170, 120, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(196, 170, 120, 0.18) 1px, transparent 1px);
+}
+
+.gold-contact {
+  position: absolute;
+  width: 4.5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f5df9e 0 18%, #c4aa78 45%, #806638 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.24);
+}
+
+@keyframes energyPulse {
+  0%, 100% { opacity: 0.35; transform: scaleX(0.75); }
+  50% { opacity: 1; transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-section {
+    height: 100vh;
+  }
+
+  .processor-intro {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .processor-stage,
+  .processor-layer,
+  .energy-pulse,
+  .hero-core-light {
+    transition: none;
+    animation: none;
+  }
+
+  .hero-core-light {
+    scale: 1;
+  }
+
+  .hero-next-transition {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .chip-aura-ring {
+    top: 57%;
+    width: clamp(300px, 90vw, 500px);
   }
 }
 
@@ -134,10 +504,12 @@
     transform: scaleX(0);
     opacity: 1;
   }
+
   62% {
     transform: scaleX(1);
     opacity: 1;
   }
+
   100% {
     transform: scaleX(1);
     opacity: 0;
@@ -148,6 +520,7 @@
   0% {
     background-position: 0% 50%;
   }
+
   100% {
     background-position: 200% 50%;
   }
@@ -347,6 +720,145 @@
   }
 }
 
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translate3d(68px, 0, 0) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-68px, 0, 0) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* ============================================================================
+   Aether-Inspired Hero Stage — Floating Semiconductor & Luminous Blue Halos
+   (Lightweight GPU transforms & opacity, smooth non-flashing cadence)
+   ============================================================================ */
+
+@keyframes aetherStageEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes aetherFloatTurn {
+  0% {
+    transform: perspective(950px) translateY(0px) rotateX(16deg) rotateY(-14deg) rotateZ(0deg);
+  }
+
+  25% {
+    transform: perspective(950px) translateY(-8px) rotateX(10deg) rotateY(4deg) rotateZ(1.2deg);
+  }
+
+  50% {
+    transform: perspective(950px) translateY(-13px) rotateX(15deg) rotateY(15deg) rotateZ(0deg);
+  }
+
+  75% {
+    transform: perspective(950px) translateY(-6px) rotateX(20deg) rotateY(-2deg) rotateZ(-1.2deg);
+  }
+
+  100% {
+    transform: perspective(950px) translateY(0px) rotateX(16deg) rotateY(-14deg) rotateZ(0deg);
+  }
+}
+
+@keyframes aetherRingSpinCW {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes aetherRingSpinCCW {
+  from {
+    transform: rotate(360deg);
+  }
+
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes aetherHaloExpand {
+  0% {
+    transform: scale(0.68);
+    opacity: 0;
+  }
+
+  22% {
+    opacity: 0.42;
+  }
+
+  65% {
+    opacity: 0.16;
+  }
+
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+@keyframes aetherStreakFlow {
+  0% {
+    stroke-dashoffset: 620;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes aetherSheenGlide {
+  0%,
+  100% {
+    transform: translate3d(-65%, -10%, 0) rotate(22deg);
+    opacity: 0.14;
+  }
+
+  50% {
+    transform: translate3d(65%, 10%, 0) rotate(22deg);
+    opacity: 0.34;
+  }
+}
+
+@keyframes aetherShadowBreath {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.48;
+  }
+
+  50% {
+    transform: scale(0.84);
+    opacity: 0.28;
+  }
+}
+
 @layer utilities {
   .tabular-mono {
     font-family: var(--font-mono);
@@ -431,7 +943,67 @@
 
   .animate-carousel-progress {
     transform-origin: left center;
-    animation: carouselProgress 6s linear forwards;
+    animation: carouselProgress 4s linear forwards;
+  }
+
+  .animate-slide-in-right {
+    animation: slideInRight 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-slide-in-left {
+    animation: slideInLeft 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .aether-stage-enter {
+    animation: aetherStageEnter 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  }
+
+  .aether-chip-float {
+    will-change: transform;
+    animation: aetherFloatTurn 12s ease-in-out infinite;
+  }
+
+  .aether-orbit-cw {
+    transform-origin: 50% 50%;
+    will-change: transform;
+    animation: aetherRingSpinCW 28s linear infinite;
+  }
+
+  .aether-orbit-ccw {
+    transform-origin: 50% 50%;
+    will-change: transform;
+    animation: aetherRingSpinCCW 36s linear infinite;
+  }
+
+  .aether-bevel-spin {
+    transform-origin: 50% 50%;
+    will-change: transform;
+    animation: aetherRingSpinCW 48s linear infinite;
+  }
+
+  .aether-halo-ring {
+    will-change: transform, opacity;
+    animation: aetherHaloExpand 7.5s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+  }
+
+  .aether-streak-flow {
+    stroke-dasharray: 165 455;
+    animation: aetherStreakFlow 8.5s linear infinite;
+  }
+
+  .aether-streak-flow-slow {
+    stroke-dasharray: 120 500;
+    animation: aetherStreakFlow 12s linear infinite reverse;
+  }
+
+  .aether-sheen-glide {
+    will-change: transform, opacity;
+    animation: aetherSheenGlide 7s ease-in-out infinite;
+  }
+
+  .aether-shadow-breath {
+    will-change: transform, opacity;
+    animation: aetherShadowBreath 12s ease-in-out infinite;
   }
 
   .animate-page-enter {
@@ -445,13 +1017,11 @@
 
   /* Metallic brushed gold gradients */
   .bg-gold-gradient {
-    background-image: linear-gradient(
-      115deg,
-      #a88222 0%,
-      #e7cc78 36%,
-      #c9a74a 64%,
-      #9d7a1f 100%
-    );
+    background-image: linear-gradient(115deg,
+        #c4aa78 0%,
+        #ffffff 36%,
+        #c4aa78 64%,
+        #c4aa78 100%);
     background-size: 190% 190%;
     background-position: 0% 50%;
     transition:
@@ -462,18 +1032,18 @@
 
   .bg-gold-gradient:hover {
     background-position: 100% 50%;
-    box-shadow: 0 10px 24px rgba(201, 167, 74, 0.3);
+    box-shadow: 0 10px 24px rgba(196, 170, 120, 0.3);
   }
 
   .text-gold-gradient {
-    background-image: linear-gradient(110deg, #f0da92 0%, #c9a74a 52%, #a88324 100%);
+    background-image: linear-gradient(110deg, #ffffff 0%, #c4aa78 52%, #c4aa78 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .gold-rule-gradient {
-    background-image: linear-gradient(90deg, #9f7c20 0%, #e7cc77 48%, #c9a74a 100%);
+    background-image: linear-gradient(90deg, #c4aa78 0%, #ffffff 48%, #c4aa78 100%);
     background-size: 200% 100%;
     animation: goldShimmer 5.5s linear infinite;
   }
@@ -665,6 +1235,48 @@
 
   .gold-rule-gradient {
     animation: none !important;
+  }
+
+  .animate-route-sweep {
+    display: none !important;
+  }
+
+  .aether-stage-enter,
+  .aether-chip-float,
+  .aether-orbit-cw,
+  .aether-orbit-ccw,
+  .aether-bevel-spin,
+  .aether-halo-ring,
+  .aether-streak-flow,
+  .aether-streak-flow-slow,
+  .aether-sheen-glide,
+  .aether-shadow-breath {
+    animation: none !important;
+    will-change: auto !important;
+  }
+
+  .aether-halo-ring {
+    opacity: 0.24 !important;
+    transform: scale(0.95) !important;
+  }
+
+  .aether-halo-ring:nth-child(2) {
+    opacity: 0.16 !important;
+    transform: scale(1.08) !important;
+  }
+
+  .aether-halo-ring:nth-child(3) {
+    opacity: 0.1 !important;
+    transform: scale(1.18) !important;
+  }
+
+  .aether-chip-float {
+    transform: perspective(950px) rotateX(12deg) rotateY(-10deg) !important;
+  }
+
+  .aether-sheen-glide {
+    opacity: 0.16 !important;
+    transform: translate3d(-15%, 0, 0) rotate(22deg) !important;
   }
 
   *,

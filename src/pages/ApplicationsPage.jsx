@@ -257,7 +257,7 @@ export function ApplicationsPage({ products, initialSystemId = "", onNavigate })
                         fill={s.title}
                         fontSize="12.5"
                         fontWeight="600"
-                        fontFamily="Plus Jakarta Sans, Inter, sans-serif"
+                        fontFamily="Neue Montreal, Avenir Next, sans-serif"
                       >
                         {blk.label}
                       </text>
