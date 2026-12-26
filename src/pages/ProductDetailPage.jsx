@@ -132,7 +132,6 @@ export function ProductDetailPage({
           {/* Identity header */}
           <div className="mb-8 flex flex-wrap items-start justify-between gap-6 border-b border-line pb-7">
             <div className="min-w-0">
-              <div className="animate-rule-draw gold-rule-gradient mb-3 h-[2px] w-12 rounded-full" aria-hidden="true" />
               <div className="mb-2.5 flex flex-wrap items-center gap-2">
                 <span className="tabular-mono rounded-full border border-line-strong bg-paper px-2.5 py-0.5 text-[0.7rem] font-semibold text-navy">
                   {product.badge}
@@ -202,7 +201,7 @@ export function ProductDetailPage({
               <a
                 href={`/request-quote?part=${encodeURIComponent(product.id)}`}
                 onClick={(e) => go(e, `/request-quote?part=${encodeURIComponent(product.id)}`)}
-                className="btn-motion bg-gold-gradient group inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-[0.84rem] font-semibold text-navy-deep"
+                className="btn-soft group inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-gold-dark px-5 py-2.5 text-[0.84rem] font-semibold text-navy-deep hover:bg-gold-soft"
               >
                 <span>Request Quote</span>
                 <ArrowRightIcon size={14} className="arrow-nudge" />
@@ -230,7 +229,7 @@ export function ProductDetailPage({
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071222]/55 via-transparent to-transparent"
                   />
-                  <span className="no-print tabular-mono pointer-events-none absolute bottom-3 right-3 rounded-full border border-white/25 bg-[#071222]/75 px-3 py-1 text-[0.68rem] text-white backdrop-blur-sm">
+                  <span className="no-print tabular-mono pointer-events-none absolute bottom-3 right-3 rounded-full border border-white/25 bg-[#071222]/90 px-3 py-1 text-[0.68rem] text-white">
                     Click to zoom ⤢
                   </span>
                 </button>
@@ -540,7 +539,7 @@ export function ProductDetailPage({
       {/* Lightbox modal */}
       {lightboxOpen && (
         <div
-          className="no-print animate-backdrop-in fixed inset-0 z-[110] flex items-center justify-center bg-[#060f1d]/88 p-4 backdrop-blur-sm"
+          className="no-print animate-backdrop-in fixed inset-0 z-[110] flex items-center justify-center bg-[#060f1d]/92 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Full-screen product image preview"

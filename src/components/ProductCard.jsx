@@ -44,7 +44,7 @@ export function ProductCard({
           {product.partNumber}
         </span>
 
-        <h3 className="mb-5 mt-1 font-display text-[1.08rem] font-semibold leading-[1.3] text-navy">
+        <h3 className="mb-5 mt-1 font-display text-[1.08rem] font-normal leading-[1.3] text-navy">
           <a href={detailPath} onClick={go} className="hover:text-brand hover:underline">
             {product.name}
           </a>

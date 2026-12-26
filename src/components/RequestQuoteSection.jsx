@@ -1,6 +1,28 @@
 import React, { useState, useRef, useEffect } from "react";
-import { generateRequestSummaryText } from "../utils/pricing.js";
+import {
+  generateRequestSummaryText,
+  buildWhatsAppUrl,
+  buildEmailUrl,
+} from "../utils/pricing.js";
+import { CONTACT_CONFIG } from "../data/contact.js";
 import { PlusIcon, TrashIcon, CopyIcon, DownloadIcon, CheckIcon, CloseIcon, ArrowRightIcon } from "./Icons.jsx";
+
+function WhatsAppIcon({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </svg>
+  );
+}
+
+function MailIcon({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <polyline points="3 7 12 13 21 7" />
+    </svg>
+  );
+}
 
 function createBlankLine(defaultProductId = "") {
   return {
@@ -62,6 +84,7 @@ export function RequestQuoteSection({ products, manufacturers, initialPartId = "
   const [errors, setErrors] = useState({});
   const [preview, setPreview] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [dispatchNotice, setDispatchNotice] = useState("");
   const [bomOpen, setBomOpen] = useState(false);
   const [bomText, setBomText] = useState("");
   const [bomReport, setBomReport] = useState(null);
@@ -207,10 +230,7 @@ export function RequestQuoteSection({ products, manufacturers, initialPartId = "
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!validate()) return;
-
+  const createRecordFromForm = () => {
     const normalizedItems = lines.map((row) => {
       const product = productMap[row.productId];
       return {
@@ -228,7 +248,7 @@ export function RequestQuoteSection({ products, manufacturers, initialPartId = "
     const record = {
       referenceId: makeDraftReference(),
       createdAt: new Date().toISOString(),
-      status: "DRAFT — NOT TRANSMITTED OR SUBMITTED",
+      status: "READY TO SEND VIA WHATSAPP / EMAIL",
       requestType,
       contactName: contactName.trim(),
       email: email.trim(),
@@ -246,6 +266,50 @@ export function RequestQuoteSection({ products, manufacturers, initialPartId = "
     window.setTimeout(() => {
       if (previewRef.current) previewRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }, 60);
+    return record;
+  };
+
+  const openWhatsAppWithRecord = (record) => {
+    const url = buildWhatsAppUrl(record, CONTACT_CONFIG.whatsappNumber);
+    window.open(url, "_blank", "noopener,noreferrer");
+    setDispatchNotice(
+      CONTACT_CONFIG.whatsappNumber
+        ? `WhatsApp opened with request ${record.referenceId} ready to send.`
+        : `WhatsApp opened with request ${record.referenceId}. Select a recipient to send.`
+    );
+  };
+
+  const openEmailWithRecord = (record) => {
+    const url = buildEmailUrl(record, CONTACT_CONFIG.email);
+    const link = document.createElement("a");
+    link.href = url;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setDispatchNotice(
+      CONTACT_CONFIG.email
+        ? `Email compose opened for ${CONTACT_CONFIG.email} with request ${record.referenceId}.`
+        : `Email compose opened with request ${record.referenceId}. Enter the recipient email to send.`
+    );
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    setDispatchNotice("");
+    createRecordFromForm();
+  };
+
+  const handleSendWhatsApp = () => {
+    if (!validate()) return;
+    const record = createRecordFromForm();
+    openWhatsAppWithRecord(record);
+  };
+
+  const handleSendEmail = () => {
+    if (!validate()) return;
+    const record = createRecordFromForm();
+    openEmailWithRecord(record);
   };
 
   const handleReset = () => {
@@ -260,6 +324,7 @@ export function RequestQuoteSection({ products, manufacturers, initialPartId = "
     setErrors({});
     setPreview(null);
     setCopied(false);
+    setDispatchNotice("");
   };
 
   const summaryText = preview ? generateRequestSummaryText(preview) : "";
@@ -311,9 +376,9 @@ export function RequestQuoteSection({ products, manufacturers, initialPartId = "
             </div>
 
             <div className="rounded-2xl border border-gold-border bg-gold-wash p-5 text-[0.82rem] leading-[1.58] text-ink-secondary">
-              <strong className="block text-navy">Local draft notice</strong>
-              Requests are validated and formatted locally in your browser for copying or download.
-              Nothing is transmitted to a server or placed as a live order.
+              <strong className="block text-navy">Send via WhatsApp or Email</strong>
+              Your request is validated locally and opens directly in WhatsApp or your email app
+              with all part numbers and quantities prefilled so you can review and send it.
             </div>
 
             <div className="rounded-2xl border border-line bg-white p-5">
@@ -715,20 +780,40 @@ export function RequestQuoteSection({ products, manufacturers, initialPartId = "
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-line pt-5">
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="btn-soft rounded-full border border-line-strong bg-white px-5 py-2.5 text-[0.86rem] font-semibold text-navy hover:border-brand hover:bg-brand-wash"
-                >
-                  Reset
-                </button>
-                <button
-                  type="submit"
-                  className="btn-motion bg-gold-gradient rounded-full px-6 py-2.5 text-[0.88rem] font-semibold text-navy-deep"
-                >
-                  Generate Local Draft
-                </button>
+              <div className="flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="btn-soft whitespace-nowrap rounded-full border border-line-strong bg-white px-4 py-2 text-[0.82rem] font-medium text-navy hover:border-brand hover:bg-brand-wash"
+                  >
+                    Reset
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn-soft whitespace-nowrap rounded-full border border-line-strong bg-white px-4 py-2 text-[0.82rem] font-medium text-navy hover:border-gold-dark hover:bg-gold-wash"
+                  >
+                    Preview Draft
+                  </button>
+                </div>
+                <div className="flex flex-nowrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleSendEmail}
+                    className="btn-soft inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-navy px-4 py-2.5 text-[0.82rem] font-medium text-white hover:bg-brand sm:flex-none"
+                  >
+                    <MailIcon size={15} />
+                    <span>Email</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSendWhatsApp}
+                    className="btn-soft inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#15803d] px-4 py-2.5 text-[0.82rem] font-medium text-white hover:bg-[#166534] sm:flex-none"
+                  >
+                    <WhatsAppIcon size={15} />
+                    <span>WhatsApp</span>
+                  </button>
+                </div>
               </div>
             </form>
 
@@ -737,26 +822,38 @@ export function RequestQuoteSection({ products, manufacturers, initialPartId = "
                 ref={previewRef}
                 className="animate-panel-in mt-6 rounded-2xl border border-brand-border border-t-2 border-t-gold-dark bg-white p-5 sm:p-6"
                 role="region"
-                aria-label="Local request preview"
+                aria-label="Request preview and send options"
               >
                 <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <span className="tabular-mono rounded-full border border-gold-border bg-gold-wash px-2.5 py-0.5 text-[0.66rem] font-bold text-gold-text">
-                      DRAFT ONLY · NOT TRANSMITTED
+                      READY TO SEND · WHATSAPP / EMAIL
                     </span>
-                    <h3 className="m-0 mt-1.5 font-display text-[1.25rem] font-bold text-navy">
+                    <h3 className="m-0 mt-1.5 font-display text-[1.25rem] font-normal text-navy">
                       Request Preview — <span className="tabular-mono">{preview.referenceId}</span>
                     </h3>
                   </div>
                   <button
                     type="button"
-                    onClick={() => setPreview(null)}
+                    onClick={() => {
+                      setPreview(null);
+                      setDispatchNotice("");
+                    }}
                     className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-strong bg-white text-navy hover:bg-brand-wash"
                     aria-label="Dismiss local request preview"
                   >
                     <CloseIcon size={16} />
                   </button>
                 </div>
+
+                {dispatchNotice && (
+                  <p
+                    role="status"
+                    className="m-0 mb-4 rounded-xl border border-ok/25 bg-ok-wash px-3.5 py-2.5 text-[0.84rem] text-ok"
+                  >
+                    {dispatchNotice}
+                  </p>
+                )}
 
                 <pre
                   className="tabular-mono m-0 mb-4 max-h-[320px] max-w-full overflow-x-auto whitespace-pre rounded-xl border border-navy-deep bg-navy-deep p-4 text-[0.76rem] leading-[1.58] text-[#edf2f8]"
@@ -765,11 +862,30 @@ export function RequestQuoteSection({ products, manufacturers, initialPartId = "
                   {summaryText}
                 </pre>
 
+                <div className="mb-3 flex flex-nowrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => openEmailWithRecord(preview)}
+                    className="btn-soft inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-navy px-5 py-2.5 text-[0.84rem] font-medium text-white hover:bg-brand sm:flex-none"
+                  >
+                    <MailIcon size={15} />
+                    <span>Email</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openWhatsAppWithRecord(preview)}
+                    className="btn-soft inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#15803d] px-5 py-2.5 text-[0.84rem] font-medium text-white hover:bg-[#166534] sm:flex-none"
+                  >
+                    <WhatsAppIcon size={15} />
+                    <span>WhatsApp</span>
+                  </button>
+                </div>
+
                 <div className="flex flex-wrap gap-2.5">
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="btn-soft inline-flex items-center gap-2 rounded-full border border-line-strong bg-white px-4 py-2 text-[0.84rem] font-semibold text-navy hover:border-brand hover:bg-brand-wash"
+                    className="btn-soft inline-flex items-center gap-2 rounded-full border border-line-strong bg-white px-4 py-2 text-[0.84rem] font-medium text-navy hover:border-brand hover:bg-brand-wash"
                   >
                     {copied ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
                     <span>{copied ? "Copied" : "Copy Summary"}</span>

@@ -14,7 +14,7 @@ export function Footer({ categories, onNavigate }) {
           <div className="inline-flex items-center gap-2.5">
             <BrandMark size={28} inverse />
             <span className="flex flex-col leading-[1.1]">
-              <strong className="font-display text-[1.04rem] font-semibold tracking-[0.09em] text-white">
+              <strong className="font-display text-[1.08rem] font-normal tracking-[0.09em] text-white">
                 NAEMCON
               </strong>
               <small className="text-[0.6rem] font-medium uppercase tracking-[0.09em] text-gold-dark">
@@ -22,14 +22,14 @@ export function Footer({ categories, onNavigate }) {
               </small>
             </span>
           </div>
-          <p className="mt-4 max-w-[34ch] text-[0.84rem] leading-[1.6] text-ink-inverse-muted">
+          <p className="mt-4 max-w-[34ch] text-[0.84rem] font-normal leading-[1.6] text-ink-inverse-muted">
             Reference semiconductor catalog covering compute, power, RF, memory, precision analog,
             and MEMS devices with local quote drafting.
           </p>
         </div>
 
         <div className="min-w-0">
-          <h4 className="m-0 mb-3.5 text-[0.76rem] font-semibold uppercase tracking-[0.08em] text-gold-dark">
+          <h4 className="m-0 mb-3.5 font-sans text-[0.74rem] font-medium uppercase tracking-[0.14em] text-gold-dark">
             Categories
           </h4>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -48,7 +48,7 @@ export function Footer({ categories, onNavigate }) {
         </div>
 
         <div className="min-w-0">
-          <h4 className="m-0 mb-3.5 text-[0.76rem] font-semibold uppercase tracking-[0.08em] text-gold-dark">
+          <h4 className="m-0 mb-3.5 font-sans text-[0.74rem] font-medium uppercase tracking-[0.14em] text-gold-dark">
             Navigation
           </h4>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -62,7 +62,7 @@ export function Footer({ categories, onNavigate }) {
         </div>
 
         <div className="min-w-0">
-          <h4 className="m-0 mb-3.5 text-[0.76rem] font-semibold uppercase tracking-[0.08em] text-gold-dark">
+          <h4 className="m-0 mb-3.5 font-sans text-[0.74rem] font-medium uppercase tracking-[0.14em] text-gold-dark">
             Notice
           </h4>
           <p className="m-0 max-w-[34ch] text-[0.82rem] leading-[1.6] text-ink-inverse-muted">

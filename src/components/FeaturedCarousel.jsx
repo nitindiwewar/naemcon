@@ -103,11 +103,11 @@ export function FeaturedCarousel({ products, categoryMap = {}, onNavigate }) {
       <div className="mx-auto max-w-[1080px] px-4 sm:px-6 lg:px-8">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="tabular-mono m-0 mb-2 text-[0.75rem] font-medium uppercase tracking-[0.09em] text-gold-dark">
-              Semiconductors &amp; ICs
+            <p className="tabular-mono m-0 mb-1.5 text-[0.74rem] font-medium uppercase tracking-[0.08em] text-gold-dark">
+              Featured Components
             </p>
-            <h2 className="m-0 font-display text-[clamp(1.55rem,2.7vw,2.1rem)] font-semibold leading-[1.14] tracking-[-0.022em] text-white">
-              Auto-scrolling IC showcase
+            <h2 className="m-0 font-display text-[clamp(1.55rem,2.7vw,2.1rem)] font-semibold leading-[1.14] tracking-[-0.02em] text-white">
+              Selected parts
             </h2>
           </div>
 
@@ -197,7 +197,7 @@ export function FeaturedCarousel({ products, categoryMap = {}, onNavigate }) {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071222]/55 via-transparent to-transparent"
               />
-              <span className="tabular-mono pointer-events-none absolute bottom-3 right-3 rounded-full border border-white/20 bg-[#071222]/75 px-2.5 py-0.5 text-[0.66rem] text-[#d8e6f5] backdrop-blur-sm">
+              <span className="tabular-mono pointer-events-none absolute bottom-3 right-3 rounded-full border border-white/20 bg-[#071222]/90 px-2.5 py-0.5 text-[0.66rem] text-[#d8e6f5]">
                 Microprocessor motion
               </span>
             </div>

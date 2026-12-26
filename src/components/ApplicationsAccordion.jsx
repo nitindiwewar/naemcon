@@ -109,7 +109,7 @@ export function ApplicationsAccordion({ categories, categoryCounts, onNavigate }
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071222]/55 via-transparent to-transparent"
                       />
-                      <span className="tabular-mono pointer-events-none absolute bottom-3 left-3 rounded-full border border-white/20 bg-[#071222]/75 px-3 py-1 text-[0.68rem] font-medium text-[#d8e6f5] backdrop-blur-sm">
+                      <span className="tabular-mono pointer-events-none absolute bottom-3 left-3 rounded-full border border-white/20 bg-[#071222]/90 px-3 py-1 text-[0.68rem] font-medium text-[#d8e6f5]">
                         {getCategoryMedia(cat.id).label}
                       </span>
                     </div>

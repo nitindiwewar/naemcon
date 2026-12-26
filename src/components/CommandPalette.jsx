@@ -113,7 +113,7 @@ export function CommandPalette({
 
   return (
     <div
-      className="animate-backdrop-in fixed inset-0 z-[100] flex items-start justify-center bg-[#060f1d]/70 px-4 pt-[10vh] backdrop-blur-sm"
+      className="animate-backdrop-in fixed inset-0 z-[100] flex items-start justify-center bg-[#060f1d]/80 px-4 pt-[10vh]"
       role="dialog"
       aria-modal="true"
       aria-label="Quick search command palette"

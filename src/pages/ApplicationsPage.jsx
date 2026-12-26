@@ -54,8 +54,7 @@ export function ApplicationsPage({ products, initialSystemId = "", onNavigate })
       {/* Header */}
       <section className="border-b border-line bg-white py-8 md:py-11">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="animate-rule-draw gold-rule-gradient mb-4 h-[2px] w-14 rounded-full" aria-hidden="true" />
-          <h1 className="m-0 font-display text-[clamp(2.15rem,4.4vw,3.35rem)] font-semibold leading-[1.08] tracking-[-0.028em] text-navy">
+          <h1 className="m-0 font-display text-[clamp(2rem,4vw,2.9rem)] font-semibold leading-[1.1] tracking-[-0.024em] text-navy">
             Applications
           </h1>
           <p className="m-0 mt-3 max-w-[62ch] text-[1rem] leading-[1.64] text-ink-secondary">
@@ -107,7 +106,7 @@ export function ApplicationsPage({ products, initialSystemId = "", onNavigate })
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071222]/65 via-transparent to-transparent"
               />
-              <span className="tabular-mono absolute bottom-3 left-4 rounded-full border border-gold-dark/50 bg-[#071222]/80 px-3 py-1 text-[0.68rem] font-medium text-gold-dark backdrop-blur-sm">
+              <span className="tabular-mono absolute bottom-3 left-4 rounded-full border border-gold-dark/50 bg-[#071222]/92 px-3 py-1 text-[0.68rem] font-medium text-gold-dark">
                 {system.categoryTag}
               </span>
             </div>
@@ -257,7 +256,7 @@ export function ApplicationsPage({ products, initialSystemId = "", onNavigate })
                         fill={s.title}
                         fontSize="12.5"
                         fontWeight="600"
-                        fontFamily="Neue Montreal, Avenir Next, sans-serif"
+                        fontFamily="Neue Montreal, Avenir Next, Arial, sans-serif"
                       >
                         {blk.label}
                       </text>

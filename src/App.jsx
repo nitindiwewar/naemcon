@@ -17,7 +17,6 @@ import { useRouter } from "./hooks/useRouter.js";
 import { Header } from "./components/Header.jsx";
 import { Footer } from "./components/Footer.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
-import { PageTransition } from "./components/PageTransition.jsx";
 import { CommandPalette } from "./components/CommandPalette.jsx";
 import { RequestQuoteModal } from "./components/RequestQuoteModal.jsx";
 import { HomePage } from "./pages/HomePage.jsx";
@@ -393,10 +392,10 @@ export default function App() {
         Skip to main content
       </a>
 
-      <PageTransition routeKey={`${path}-${productSlug || ""}`} />
-
       <Header
         currentPath={isKnownRoute ? path : ""}
+        categories={CATEGORIES}
+        products={PRODUCTS}
         onNavigate={handleAppNavigate}
         onOpenPalette={() => setPaletteOpen(true)}
       />

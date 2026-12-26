@@ -64,7 +64,7 @@ export function RequestQuoteModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-[#060f1d]/70 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-[#060f1d]/80 p-3 sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -85,7 +85,7 @@ export function RequestQuoteModal({
               Request a Quote
             </h2>
             <p className="m-0 mt-0.5 text-[0.78rem] text-ink-secondary">
-              Build a validated quote draft for your parts.
+              Validate your request and send it via WhatsApp or Email.
             </p>
           </div>
           <button

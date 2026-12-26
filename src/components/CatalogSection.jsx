@@ -10,15 +10,6 @@ import {
   DownloadIcon,
 } from "./Icons.jsx";
 
-const CATEGORY_SPEC_CHIPS = {
-  "power-gan": ["650v", "1200v", "pmic", "half bridge"],
-  "mcu-soc": ["5nm", "risc-v", "lockstep", "sub-1v"],
-  "rf-photonics": ["28ghz", "77ghz", "400g", "beamformer"],
-  memory: ["lpddr5x", "mram", "nor", "security"],
-  "analog-adc": ["32bit", "20bit", "precision", "low noise"],
-  "sensors-mems": ["imu", "tof", "lidar", "aerospace"],
-};
-
 function exportProductsCsv(products, categoryMap, manufacturerMap) {
   const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const header = ["Part Number", "Product Name", "Category", "Manufacturer", "Grade", "Package", "Mount", "Lead Time"];
@@ -129,75 +120,6 @@ export function CatalogSection({
   return (
     <section id="catalog" className="py-7 md:py-10">
       <div className="mx-auto max-w-[1280px] px-3 sm:px-4 md:px-7">
-        {/* Pill category filter bar */}
-        <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by product family">
-          <button
-            type="button"
-            onClick={() => onChangeFilter("category", "all")}
-            aria-pressed={filters.category === "all"}
-            className={`rounded-full border px-3.5 py-1.5 text-[0.8rem] font-semibold transition-all active:scale-95 ${
-              filters.category === "all"
-                ? "border-navy bg-navy text-white"
-                : "border-line bg-white text-ink-secondary hover:border-brand hover:text-brand"
-            }`}
-          >
-            All Families
-          </button>
-          {categories.map((cat) => {
-            const active = filters.category === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => onChangeFilter("category", active ? "all" : cat.id)}
-                aria-pressed={active}
-                className={`rounded-full border px-3.5 py-1.5 text-[0.8rem] font-semibold transition-all active:scale-95 ${
-                  active
-                    ? "border-navy bg-navy text-white"
-                    : "border-line bg-white text-ink-secondary hover:border-brand hover:text-brand"
-                }`}
-              >
-                {cat.shortName}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Shortcut presets + dynamic category parametric chips */}
-        <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Quick parametric filter presets">
-          <span className="mr-1 text-[0.78rem] font-bold text-ink-muted">
-            {CATEGORY_SPEC_CHIPS[filters.category] ? "Parametric Chips:" : "Quick Filters:"}
-          </span>
-          {CATEGORY_SPEC_CHIPS[filters.category]
-            ? CATEGORY_SPEC_CHIPS[filters.category].map((chip) => {
-                const isActive = filters.search.trim().toLowerCase() === chip;
-                return (
-                  <button
-                    key={chip}
-                    type="button"
-                    onClick={() => onChangeFilter("search", isActive ? "" : chip)}
-                    className={`tabular-mono rounded-full border px-3 py-1 text-[0.74rem] font-semibold uppercase transition-colors ${
-                      isActive
-                        ? "border-gold-dark bg-gold-dark text-navy-deep"
-                        : "border-gold-border bg-gold-wash text-gold-text hover:bg-gold-dark hover:text-navy-deep"
-                    }`}
-                  >
-                    {chip}
-                  </button>
-                );
-              })
-            : shortcuts.map((sc) => (
-                <button
-                  key={sc.id}
-                  type="button"
-                  className="rounded-full border border-line bg-paper px-3 py-1 text-[0.76rem] font-semibold text-navy transition-colors hover:border-gold-dark hover:bg-gold-wash"
-                  onClick={() => onApplyShortcut(sc)}
-                >
-                  {sc.label}
-                </button>
-              ))}
-        </div>
-
         {/* Catalog toolbar */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="relative w-full min-w-0 flex-1 basis-full sm:basis-64">
@@ -314,7 +236,7 @@ export function CatalogSection({
             aria-label="Catalog filter controls"
           >
             <div className="mb-4 flex items-center justify-between border-b border-line pb-2.5">
-              <h3 className="m-0 font-display text-[0.9rem] font-bold uppercase tracking-[0.06em] text-navy">
+              <h3 className="m-0 font-sans text-[0.82rem] font-semibold uppercase tracking-[0.12em] text-navy">
                 Filters
               </h3>
               <div className="flex items-center gap-1.5">

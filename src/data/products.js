@@ -160,7 +160,7 @@ export const PRODUCTS = [
   {
     id: "ax-n900",
     partNumber: "AX-N900-BGA512",
-    name: "Aurion N900 Edge AI SoC",
+    name: "N900 Edge Compute SoC",
     manufacturerId: "helvetia-micro",
     category: "mcu-soc",
     grade: "Industrial",
@@ -203,7 +203,7 @@ export const PRODUCTS = [
   {
     id: "ax-m420",
     partNumber: "AX-M420-LQFP144",
-    name: "Kestrel M420 Real-Time MCU",
+    name: "M420 Dual-Core RT MCU",
     manufacturerId: "helvetia-micro",
     category: "mcu-soc",
     grade: "Automotive",
@@ -245,7 +245,7 @@ export const PRODUCTS = [
   {
     id: "ax-u105",
     partNumber: "AX-U105-WLCSP48",
-    name: "Vesper U105 Ultra-Low-Power MCU",
+    name: "U105 Low-Power Wireless MCU",
     manufacturerId: "helvetia-micro",
     category: "mcu-soc",
     grade: "Commercial",
@@ -286,7 +286,7 @@ export const PRODUCTS = [
   {
     id: "ax-g650",
     partNumber: "AX-G650-QFN44",
-    name: "Helios G650 GaN Half-Bridge",
+    name: "G650 650V GaN Half-Bridge",
     manufacturerId: "nordkapp-power",
     category: "power-gan",
     grade: "Automotive",
@@ -328,7 +328,7 @@ export const PRODUCTS = [
   {
     id: "ax-s1200",
     partNumber: "AX-S1200-TO247",
-    name: "Titan S1200 SiC MOSFET",
+    name: "S1200 1200V SiC MOSFET",
     manufacturerId: "nordkapp-power",
     category: "power-gan",
     grade: "Automotive",
@@ -368,7 +368,7 @@ export const PRODUCTS = [
   {
     id: "ax-p380",
     partNumber: "AX-P380-BGA64",
-    name: "Solstice P380 Smart PMIC",
+    name: "P380 8-Rail Power PMIC",
     manufacturerId: "nordkapp-power",
     category: "power-gan",
     grade: "Industrial",
@@ -408,7 +408,7 @@ export const PRODUCTS = [
   {
     id: "ax-rf28",
     partNumber: "AX-RF28-LGA96",
-    name: "Stratos RF28 mmWave Beamformer",
+    name: "RF28 28GHz Beamformer IC",
     manufacturerId: "kestrel-rf",
     category: "rf-photonics",
     grade: "Aerospace-Grade",
@@ -449,7 +449,7 @@ export const PRODUCTS = [
   {
     id: "ax-op400",
     partNumber: "AX-OP400-OPT16",
-    name: "Lumen OP400 Optical Transceiver IC",
+    name: "OP400 400G Optical Driver IC",
     manufacturerId: "kestrel-rf",
     category: "rf-photonics",
     grade: "Industrial",
@@ -489,7 +489,7 @@ export const PRODUCTS = [
   {
     id: "ax-ln77",
     partNumber: "AX-LN77-QFN24",
-    name: "Apex LN77 Low-Noise Amplifier",
+    name: "LN77 77GHz Low-Noise Amp",
     manufacturerId: "kestrel-rf",
     category: "rf-photonics",
     grade: "Automotive",
@@ -529,7 +529,7 @@ export const PRODUCTS = [
   {
     id: "ax-lp5x",
     partNumber: "AX-LP5X-BGA315",
-    name: "Chronos LP5X-8533 16GB DRAM",
+    name: "LP5X 16GB LPDDR5X DRAM",
     manufacturerId: "valencia-memory",
     category: "memory",
     grade: "Industrial",
@@ -569,7 +569,7 @@ export const PRODUCTS = [
   {
     id: "ax-mr64",
     partNumber: "AX-MR64-BGA48",
-    name: "Aegis MR64 Non-Volatile MRAM",
+    name: "MR64 64Mb STT-MRAM",
     manufacturerId: "valencia-memory",
     category: "memory",
     grade: "Aerospace-Grade",
@@ -610,7 +610,7 @@ export const PRODUCTS = [
   {
     id: "ax-nf512",
     partNumber: "AX-NF512-WSON8",
-    name: "Vault NF512 Secure NOR Flash",
+    name: "NF512 512Mb NOR Flash",
     manufacturerId: "valencia-memory",
     category: "memory",
     grade: "Commercial",
@@ -649,7 +649,7 @@ export const PRODUCTS = [
   {
     id: "ax-ad32",
     partNumber: "AX-AD32-TSSOP28",
-    name: "Meridian AD32 Precision ADC",
+    name: "AD32 32-Bit Delta-Sigma ADC",
     manufacturerId: "meridian-analog",
     category: "analog-adc",
     grade: "Industrial",
@@ -691,7 +691,7 @@ export const PRODUCTS = [
   {
     id: "ax-da20",
     partNumber: "AX-DA20-LFCSP32",
-    name: "Cadenza DA20 20-Bit Voltage DAC",
+    name: "DA20 20-Bit Voltage DAC",
     manufacturerId: "meridian-analog",
     category: "analog-adc",
     grade: "Industrial",
@@ -732,7 +732,7 @@ export const PRODUCTS = [
   {
     id: "ax-imu6",
     partNumber: "AX-IMU6-LGA14",
-    name: "GyroCore IX6 6-Axis Precision IMU",
+    name: "IX6 6-Axis MEMS IMU",
     manufacturerId: "solis-mems",
     category: "sensors-mems",
     grade: "Aerospace-Grade",
@@ -773,7 +773,7 @@ export const PRODUCTS = [
   {
     id: "ax-tof8",
     partNumber: "AX-TOF8-OLGA16",
-    name: "Optix T8 8×8 Multi-Zone ToF Sensor",
+    name: "T8 8×8 Multi-Zone ToF Sensor",
     manufacturerId: "solis-mems",
     category: "sensors-mems",
     grade: "Commercial",

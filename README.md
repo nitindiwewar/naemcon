@@ -24,9 +24,10 @@ Client-side routing uses the native browser History API (`src/hooks/useRouter.js
 - **React 18 + Vite 5** (`@vitejs/plugin-react`)
 - **Tailwind CSS v4** via the official `@tailwindcss/vite` plugin
 - **Colors (`src/index.css` `@theme`):** `#FFFFFF`, `#F4F7FB` (`paper`), `#EBF1F8` (`well`), `#0B1F3A` (`navy`), `#14468A` (`brand`), `#235FA8` (`brand-mid`), `#E8F0FA` (`brand-wash`), `#D7E1ED` (`line`), `#B4C5DA` (`line-strong`), and brushed gold accents `#9A7820` (`gold`), `#7E6116` (`gold-text`), `#C8A84E` (`gold-dark`), `#FAF6EA` (`gold-wash`).
-- **Typography pairing (Google Fonts + offline fallbacks):**
-  - Display headings & wordmark: `Plus Jakarta Sans`, `Avenir Next`, `Avenir`, `Helvetica Neue`, `Arial`, `sans-serif`
-  - Readable UI & body copy: `Inter`, `system-ui`, `-apple-system`, `Segoe UI`, `Helvetica Neue`, `Arial`, `sans-serif`
+- **Typography pairing (Neue Montreal + Satoshi + IBM Plex Mono):**
+  - Display headings & wordmark: `Neue Montreal` Regular (`400`)
+  - Body & navbar: `Satoshi` Regular (`400`)
+  - Buttons: `Satoshi` Medium (`500`)
   - Technical part numbers & specs: `IBM Plex Mono`, `SF Mono`, `Cascadia Mono`, `Consolas`, `monospace`
 
 ## Photography & Image Credits

@@ -67,7 +67,7 @@ export function DeviceSequence({ featuredProduct, secondaryProduct }) {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071222]/65 via-transparent to-transparent"
           />
-          <span className="tabular-mono pointer-events-none absolute bottom-3 left-4 rounded-full border border-white/20 bg-[#071222]/75 px-3 py-1 text-[0.68rem] text-[#d8e6f5] backdrop-blur-sm">
+          <span className="tabular-mono pointer-events-none absolute bottom-3 left-4 rounded-full border border-white/20 bg-[#071222]/90 px-3 py-1 text-[0.68rem] text-[#d8e6f5]">
             {SITE_MEDIA.heroDie.caption}
           </span>
         </div>
@@ -88,10 +88,10 @@ export function DeviceSequence({ featuredProduct, secondaryProduct }) {
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071222]/80 via-transparent to-transparent"
           />
           <div className="pointer-events-none absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-2 text-[0.74rem]">
-            <span className="tabular-mono rounded-full border border-white/20 bg-[#071222]/80 px-3 py-1 font-semibold text-white backdrop-blur-sm">
+            <span className="tabular-mono rounded-full border border-white/20 bg-[#071222]/92 px-3 py-1 font-semibold text-white">
               {secondaryProduct.partNumber}
             </span>
-            <span className="tabular-mono rounded-full border border-gold-dark/50 bg-[#071222]/80 px-3 py-1 font-medium text-gold-dark backdrop-blur-sm">
+            <span className="tabular-mono rounded-full border border-gold-dark/50 bg-[#071222]/92 px-3 py-1 font-medium text-gold-dark">
               {secondaryProduct.grade} · Ref. photo
             </span>
           </div>

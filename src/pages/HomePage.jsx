@@ -58,23 +58,22 @@ export function HomePage({
       <section id="overview" className="border-b border-line bg-white py-9 md:py-12">
         <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
           <Reveal variant="left" className="lg:col-span-6">
-            <div className="animate-rule-draw gold-rule-gradient mb-3.5 h-[2px] w-12 rounded-full" aria-hidden="true" />
-            <h2 className="m-0 font-display text-[clamp(1.6rem,2.6vw,2.15rem)] font-semibold leading-[1.15] tracking-[-0.022em] text-navy">
-              A calm, technical catalog built for clear component selection.
+            <h2 className="m-0 font-display text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold leading-[1.16] tracking-[-0.02em] text-navy">
+              Browse components, inspect ratings, and draft a quote.
             </h2>
             <p className="mb-0 mt-3 max-w-[52ch] text-[0.94rem] leading-[1.64] text-ink-secondary">
-              Compare device families, inspect electrical ratings and package outlines, review
-              manufacturer details, and prepare structured quote drafts without checkout clutter.
+              Filter across compute, power, RF, memory, analog, and MEMS parts. Open any part page
+              for full electrical tables, package details, and manufacturer info.
             </p>
             <dl className="m-0 mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4">
               <div>
-                <dt className="text-[0.7rem] text-ink-muted">Catalog Parts</dt>
+                <dt className="text-[0.7rem] text-ink-muted">Parts</dt>
                 <dd className="tabular-mono m-0 mt-0.5 text-[1.05rem] font-semibold text-navy">
                   {products.length}
                 </dd>
               </div>
               <div>
-                <dt className="text-[0.7rem] text-ink-muted">Device Families</dt>
+                <dt className="text-[0.7rem] text-ink-muted">Categories</dt>
                 <dd className="tabular-mono m-0 mt-0.5 text-[1.05rem] font-semibold text-navy">
                   {categories.length}
                 </dd>
@@ -89,23 +88,19 @@ export function HomePage({
           </Reveal>
 
           <Reveal variant="right" delay={80} className="lg:col-span-6">
-            <figure className="m-0 overflow-hidden rounded-2xl border border-line bg-navy-deep shadow-[0_14px_34px_rgba(12,31,58,0.1)]">
+            <figure className="m-0 overflow-hidden rounded-xl border border-line bg-navy-deep shadow-[0_10px_28px_rgba(14,49,98,0.08)]">
               <div className="relative aspect-[16/10] max-h-[290px] w-full overflow-hidden">
                 <img
                   src={SITE_MEDIA.waferMacro.src}
                   alt={SITE_MEDIA.waferMacro.alt}
                   loading="lazy"
                   decoding="async"
-                  className="block h-full w-full object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.04]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071222]/50 via-transparent to-transparent"
+                  className="block h-full w-full object-cover object-center"
                 />
               </div>
               <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-white px-4 py-2.5 text-[0.75rem] text-ink-secondary">
                 <span className="font-medium text-navy">{SITE_MEDIA.waferMacro.caption}</span>
-                <span className="tabular-mono text-[0.7rem] text-gold-text">Ref. silicon</span>
+                <span className="tabular-mono text-[0.7rem] text-ink-muted">Silicon wafer</span>
               </figcaption>
             </figure>
           </Reveal>
@@ -145,10 +140,9 @@ export function HomePage({
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
             <div className="max-w-[58ch]">
-              <div className="gold-rule-gradient mb-3 h-[2px] w-12 rounded-full" aria-hidden="true" />
               <h2
                 id="home-mfr-heading"
-                className="m-0 font-display text-[clamp(1.75rem,3.2vw,2.45rem)] font-semibold leading-[1.14] tracking-[-0.022em] text-navy"
+                className="m-0 font-display text-[clamp(1.65rem,3vw,2.2rem)] font-semibold leading-[1.15] tracking-[-0.02em] text-navy"
               >
                 Manufacturers
               </h2>
@@ -192,38 +186,27 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Quiet Reviews Status + Quote Callout */}
-      <section className="bg-paper py-10 md:py-12" aria-labelledby="reviews-heading">
-        <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-6 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <Reveal variant="left" className="rounded-2xl border border-dashed border-line-strong bg-white p-7 lg:col-span-5">
-            <div className="mb-3 h-[1.5px] w-8 bg-line-strong" aria-hidden="true" />
-            <h2 id="reviews-heading" className="m-0 font-display text-[1.24rem] font-semibold text-navy">
-              Product Reviews
-            </h2>
-            <p className="mb-0 mt-2.5 text-[0.9rem] leading-[1.62] text-ink-secondary">
-              No verified customer reviews have been submitted for these reference parts yet.
-            </p>
-          </Reveal>
-          <Reveal variant="right" delay={80} className="flex flex-col justify-between rounded-2xl border border-line border-t-2 border-t-gold-dark bg-white p-7 lg:col-span-7">
+      {/* Quote Callout */}
+      <section className="bg-paper py-10 md:py-12" aria-labelledby="quote-cta-heading">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-6 rounded-xl border border-line border-l-4 border-l-gold-dark bg-white p-6 sm:p-7">
             <div>
-              <h2 className="m-0 font-display text-[1.24rem] font-semibold text-navy">
-                Need pricing or lead-time planning?
+              <h2 id="quote-cta-heading" className="m-0 font-display text-[1.28rem] font-semibold text-navy">
+                Need pricing or lead-time estimates?
               </h2>
-              <p className="mb-5 mt-2 max-w-[54ch] text-[0.9rem] leading-[1.62] text-ink-secondary">
-                Specify part numbers and quantities in the Request Quote form to generate a
-                validated local summary ready for TXT or JSON export.
+              <p className="mb-0 mt-1.5 max-w-[56ch] text-[0.9rem] leading-[1.6] text-ink-secondary">
+                Enter part numbers and quantities or upload a CSV BOM to generate a formatted quote
+                request you can export as TXT, CSV, or JSON.
               </p>
             </div>
-            <div>
-              <a
-                href="/request-quote"
-                onClick={(e) => go(e, "/request-quote")}
-                className="btn-motion group inline-flex items-center gap-2 rounded-full bg-navy px-6 py-2.5 text-[0.88rem] font-semibold text-white hover:bg-brand"
-              >
-                Open Quote Form <ArrowRightIcon size={14} className="arrow-nudge" />
-              </a>
-            </div>
-          </Reveal>
+            <a
+              href="/request-quote"
+              onClick={(e) => go(e, "/request-quote")}
+              className="btn-soft group inline-flex shrink-0 items-center gap-2 rounded-md bg-navy px-5 py-2.5 text-[0.88rem] font-semibold text-white hover:bg-brand"
+            >
+              Request Quote <ArrowRightIcon size={14} className="arrow-nudge" />
+            </a>
+          </div>
         </div>
       </section>
     </>

@@ -58,3 +58,79 @@ export function generateRequestSummaryText(requestRecord) {
   ];
   return lines.filter(Boolean).join("\n");
 }
+
+export function generateWhatsAppMessage(requestRecord) {
+  const lines = [
+    `*NAEMCON Semiconductor — ${requestRecord.requestType}*`,
+    `Ref: ${requestRecord.referenceId}`,
+    "",
+    "*Contact Details*",
+    `Name: ${requestRecord.contactName}`,
+    `Company: ${requestRecord.company}`,
+    `Email: ${requestRecord.email}`,
+    requestRecord.phone ? `Phone: ${requestRecord.phone}` : null,
+    requestRecord.targetDate ? `Target Date: ${requestRecord.targetDate}` : null,
+    "",
+    "*Requested Parts*",
+    ...requestRecord.items.map(
+      (item, idx) =>
+        `${idx + 1}. *${item.partNumber}* — ${item.name} (${item.manufacturerName})\n   Qty: ${
+          item.qty
+        }${item.package ? ` | Pkg: ${item.package}` : ""}${
+          item.lineNote ? ` | Note: ${item.lineNote}` : ""
+        }`
+    ),
+    "",
+    `Total Lines: ${requestRecord.items.length} | Total Units: ${requestRecord.totalUnits}`,
+    requestRecord.notes ? `\n*Project Notes*\n${requestRecord.notes}` : null,
+  ];
+  return lines.filter((line) => line !== null).join("\n");
+}
+
+export function generateEmailBody(requestRecord) {
+  const lines = [
+    `Hello NAEMCON Semiconductor Team,`,
+    "",
+    `Please review the following ${requestRecord.requestType.toLowerCase()}:`,
+    "",
+    `Reference ID: ${requestRecord.referenceId}`,
+    `Name: ${requestRecord.contactName}`,
+    `Company: ${requestRecord.company}`,
+    `Email: ${requestRecord.email}`,
+    requestRecord.phone ? `Phone: ${requestRecord.phone}` : null,
+    requestRecord.targetDate ? `Target Need Date: ${requestRecord.targetDate}` : null,
+    "",
+    "REQUESTED PARTS & QUANTITIES",
+    "------------------------------------------------------------",
+    ...requestRecord.items.map(
+      (item, idx) =>
+        `${idx + 1}. ${item.partNumber} | ${item.name} (${item.manufacturerName}) | Pkg: ${
+          item.package
+        } | Qty: ${item.qty}${item.lineNote ? ` | Note: ${item.lineNote}` : ""}`
+    ),
+    "------------------------------------------------------------",
+    `Total Line Items: ${requestRecord.items.length}`,
+    `Total Requested Units: ${requestRecord.totalUnits}`,
+    requestRecord.notes ? `\nProject Notes:\n${requestRecord.notes}` : null,
+    "",
+    "Thank you,",
+    requestRecord.contactName,
+    requestRecord.company,
+  ];
+  return lines.filter((line) => line !== null).join("\n");
+}
+
+export function buildWhatsAppUrl(requestRecord, whatsappNumber = "") {
+  const digits = String(whatsappNumber || "").replace(/\D/g, "");
+  const text = encodeURIComponent(generateWhatsAppMessage(requestRecord));
+  return digits ? `https://wa.me/${digits}?text=${text}` : `https://wa.me/?text=${text}`;
+}
+
+export function buildEmailUrl(requestRecord, recipientEmail = "") {
+  const to = String(recipientEmail || "").trim();
+  const subject = encodeURIComponent(
+    `${requestRecord.requestType} — ${requestRecord.referenceId} (${requestRecord.company})`
+  );
+  const body = encodeURIComponent(generateEmailBody(requestRecord));
+  return `mailto:${to}?subject=${subject}&body=${body}`;
+}

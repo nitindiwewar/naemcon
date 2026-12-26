@@ -75,7 +75,7 @@ export function HorizontalScrollShowcase({ categories, onNavigate }) {
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071222]/65 via-transparent to-transparent"
             />
-            <span className="tabular-mono absolute left-3 top-3 rounded-full border border-white/20 bg-[#071222]/75 px-2.5 py-0.5 text-[0.68rem] font-medium text-gold-dark backdrop-blur-sm">
+            <span className="tabular-mono absolute left-3 top-3 rounded-full border border-white/20 bg-[#071222]/90 px-2.5 py-0.5 text-[0.68rem] font-medium text-gold-dark">
               {card.num}
             </span>
           </div>
@@ -102,14 +102,14 @@ export function HorizontalScrollShowcase({ categories, onNavigate }) {
     >
       <div className="mx-auto mb-6 flex max-w-[1280px] flex-wrap items-end justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div>
-          <p className="tabular-mono m-0 mb-1.5 text-[0.74rem] font-medium uppercase tracking-[0.09em] text-gold-text">
-            Semiconductors &amp; ICs
+          <p className="tabular-mono m-0 mb-1.5 text-[0.74rem] font-medium uppercase tracking-[0.08em] text-gold-text">
+            Component Families
           </p>
           <h2
             id="hscroll-heading"
-            className="m-0 font-display text-[clamp(1.6rem,2.8vw,2.15rem)] font-semibold leading-[1.16] tracking-[-0.022em] text-navy"
+            className="m-0 font-display text-[clamp(1.55rem,2.6vw,2.05rem)] font-semibold leading-[1.16] tracking-[-0.02em] text-navy"
           >
-            Hardware across every layer
+            Browse by category
           </h2>
         </div>
 
