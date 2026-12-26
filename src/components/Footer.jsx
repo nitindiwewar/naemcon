@@ -22,9 +22,8 @@ export function Footer({ categories, onNavigate }) {
               </small>
             </span>
           </div>
-          <p className="mt-4 max-w-[34ch] text-[0.84rem] font-normal leading-[1.6] text-ink-inverse-muted">
-            Reference semiconductor catalog covering compute, power, RF, memory, precision analog,
-            and MEMS devices with local quote drafting.
+          <p className="mt-4 max-w-[30ch] text-[0.84rem] font-normal leading-[1.6] text-ink-inverse-muted">
+            Precision silicon catalog and RFQ platform.
           </p>
         </div>
 
@@ -65,9 +64,8 @@ export function Footer({ categories, onNavigate }) {
           <h4 className="m-0 mb-3.5 font-sans text-[0.74rem] font-medium uppercase tracking-[0.14em] text-gold-dark">
             Notice
           </h4>
-          <p className="m-0 max-w-[34ch] text-[0.82rem] leading-[1.6] text-ink-inverse-muted">
-            Parts, specifications, reference pricing, and supplier profiles are sample catalog data.
-            Quote drafts stay local to your browser and are never transmitted as live orders.
+          <p className="m-0 max-w-[30ch] text-[0.82rem] leading-[1.6] text-ink-inverse-muted">
+            Sample catalog data for reference and quote drafting.
           </p>
         </div>
       </div>

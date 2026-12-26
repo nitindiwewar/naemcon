@@ -102,14 +102,9 @@ export function FeaturedCarousel({ products, categoryMap = {}, onNavigate }) {
     >
       <div className="mx-auto max-w-[1080px] px-4 sm:px-6 lg:px-8">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="tabular-mono m-0 mb-1.5 text-[0.74rem] font-medium uppercase tracking-[0.08em] text-gold-dark">
-              Featured Components
-            </p>
-            <h2 className="m-0 font-display text-[clamp(1.55rem,2.7vw,2.1rem)] font-semibold leading-[1.14] tracking-[-0.02em] text-white">
-              Selected parts
-            </h2>
-          </div>
+          <h2 className="m-0 font-display text-[clamp(1.55rem,2.7vw,2.1rem)] font-normal leading-[1.14] tracking-[-0.02em] text-white">
+            Selected parts
+          </h2>
 
           <div className="flex items-center gap-2">
             <span className="tabular-mono mr-1.5 text-[0.76rem] font-medium text-[#f1f5fa]">
@@ -195,11 +190,8 @@ export function FeaturedCarousel({ products, categoryMap = {}, onNavigate }) {
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071222]/55 via-transparent to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071222]/45 via-transparent to-transparent"
               />
-              <span className="tabular-mono pointer-events-none absolute bottom-3 right-3 rounded-full border border-white/20 bg-[#071222]/90 px-2.5 py-0.5 text-[0.66rem] text-[#d8e6f5]">
-                Microprocessor motion
-              </span>
             </div>
 
             <div className="p-4 sm:p-5">

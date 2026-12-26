@@ -242,6 +242,7 @@ export default function App() {
           manufacturers={MANUFACTURERS}
           categoryCounts={categoryCounts}
           onNavigate={handleAppNavigate}
+          onOpenPalette={() => setPaletteOpen(true)}
         />
       );
     }

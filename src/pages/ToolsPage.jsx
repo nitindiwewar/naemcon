@@ -102,12 +102,11 @@ export function ToolsPage({ products, onNavigate }) {
     <div className="bg-white">
       <section className="border-b border-line bg-white py-8 md:py-11">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <h1 className="m-0 font-display text-[clamp(2rem,4vw,2.9rem)] font-semibold leading-[1.1] tracking-[-0.024em] text-navy">
+          <h1 className="m-0 font-display text-[clamp(2rem,4vw,2.9rem)] font-normal leading-[1.1] tracking-[-0.024em] text-navy">
             Engineering Tools
           </h1>
-          <p className="m-0 mt-3 max-w-[62ch] text-[1rem] leading-[1.64] text-ink-secondary">
-            Client-side estimators for power-stage losses, converter resolution, passive networks,
-            and indicative volume cost breaks. All math runs locally in your browser.
+          <p className="m-0 mt-2.5 max-w-[52ch] text-[0.98rem] leading-[1.55] text-ink-secondary">
+            Quick estimators for power loss, ADC, RC filters, and pricing.
           </p>
 
           <div className="mt-7 flex flex-wrap gap-2" role="tablist" aria-label="Calculator tools">

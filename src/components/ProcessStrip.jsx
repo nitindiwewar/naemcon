@@ -5,26 +5,26 @@ import { CATEGORY_MEDIA, SITE_MEDIA } from "../data/media.js";
 const STEPS = [
   {
     num: "01",
-    title: "Browse Families",
-    body: "Filter by compute, power, RF, memory, analog, or MEMS device family.",
+    title: "Browse",
+    body: "Six device families.",
     image: CATEGORY_MEDIA["mcu-soc"],
   },
   {
     num: "02",
-    title: "Inspect Specs",
-    body: "Open each part page for package view, ratings, and reference volume tiers.",
+    title: "Inspect",
+    body: "Ratings and packages.",
     image: SITE_MEDIA.heroDie,
   },
   {
     num: "03",
-    title: "Check Vendor",
-    body: "Verify manufacturer region, process focus, and reference standards notes.",
+    title: "Verify",
+    body: "Manufacturer profiles.",
     image: SITE_MEDIA.packageBga,
   },
   {
     num: "04",
-    title: "Draft Quote",
-    body: "Pre-fill part numbers and quantities to export a local TXT or JSON draft.",
+    title: "Request",
+    body: "WhatsApp or Email RFQ.",
     image: SITE_MEDIA.waferMacro,
   },
 ];
@@ -34,14 +34,11 @@ export function ProcessStrip() {
     <section className="border-b border-line bg-paper py-10 md:py-14" aria-labelledby="process-heading">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="mb-7 max-w-[56ch]">
-          <p className="tabular-mono m-0 mb-2 text-[0.75rem] font-medium uppercase tracking-[0.09em] text-gold-text">
-            Workflow
-          </p>
           <h2
             id="process-heading"
-            className="m-0 font-display text-[clamp(1.75rem,3.2vw,2.45rem)] font-semibold leading-[1.14] tracking-[-0.022em] text-navy"
+            className="m-0 font-display text-[clamp(1.75rem,3.2vw,2.45rem)] font-normal leading-[1.14] tracking-[-0.022em] text-navy"
           >
-            Four steps from lookup to quote draft
+            Workflow
           </h2>
         </div>
 

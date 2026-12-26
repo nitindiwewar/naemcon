@@ -8,23 +8,23 @@ export function DeviceSequence({ featuredProduct, secondaryProduct }) {
   const frames = [
     {
       num: "01",
-      label: "Silicon & Package",
-      title: "Clear silicon and package views before board layout",
-      body: "High-resolution macro photography pairs with package outlines, mounting types, and grade labels so engineers can screen device families quickly.",
+      label: "Package",
+      title: "Macro package views",
+      body: "Outlines, mounting, and grades.",
       visual: "hero",
     },
     {
       num: "02",
-      label: "Device Specifications",
-      title: "Key electrical ratings alongside vendor context",
-      body: "Review operating temperature, voltage envelope, switching speed, and manufacturer process focus on a single structured part page.",
+      label: "Specs",
+      title: "Structured ratings",
+      body: "Voltage, speed, and thermal limits.",
       visual: "chip",
     },
     {
       num: "03",
-      label: "Local Quote Drafting",
-      title: "From part lookup to structured RFQ summary",
-      body: "Move directly from any part page to the Request Quote form with that part pre-selected, validate quantities, and export a TXT or JSON draft.",
+      label: "Quote",
+      title: "Direct RFQ dispatch",
+      body: "Send via WhatsApp or Email.",
       visual: "rfq",
     },
   ];
@@ -139,11 +139,8 @@ export function DeviceSequence({ featuredProduct, secondaryProduct }) {
     <section id="sequence" className="border-b border-line bg-paper py-10 md:py-14">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="mb-7 max-w-[60ch]">
-          <p className="tabular-mono m-0 mb-2 text-[0.75rem] font-medium uppercase tracking-[0.09em] text-gold-text">
-            Device Overview
-          </p>
-          <h2 className="m-0 font-display text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold leading-[1.14] tracking-[-0.022em] text-navy">
-            From package geometry to structured quote draft
+          <h2 className="m-0 font-display text-[clamp(1.75rem,3.2vw,2.5rem)] font-normal leading-[1.14] tracking-[-0.022em] text-navy">
+            How it works
           </h2>
         </div>
 

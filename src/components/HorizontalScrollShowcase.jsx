@@ -101,17 +101,12 @@ export function HorizontalScrollShowcase({ categories, onNavigate }) {
       aria-labelledby="hscroll-heading"
     >
       <div className="mx-auto mb-6 flex max-w-[1280px] flex-wrap items-end justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div>
-          <p className="tabular-mono m-0 mb-1.5 text-[0.74rem] font-medium uppercase tracking-[0.08em] text-gold-text">
-            Component Families
-          </p>
-          <h2
-            id="hscroll-heading"
-            className="m-0 font-display text-[clamp(1.55rem,2.6vw,2.05rem)] font-semibold leading-[1.16] tracking-[-0.02em] text-navy"
-          >
-            Browse by category
-          </h2>
-        </div>
+        <h2
+          id="hscroll-heading"
+          className="m-0 font-display text-[clamp(1.55rem,2.6vw,2.05rem)] font-normal leading-[1.16] tracking-[-0.02em] text-navy"
+        >
+          Categories
+        </h2>
 
         <a
           href="/products"

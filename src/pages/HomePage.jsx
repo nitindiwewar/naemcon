@@ -16,6 +16,7 @@ export function HomePage({
   manufacturers,
   categoryCounts,
   onNavigate,
+  onOpenPalette,
 }) {
   const categoryMap = Object.fromEntries(categories.map((c) => [c.id, c.shortName]));
   const carouselParts = products.filter((p) =>
@@ -50,6 +51,7 @@ export function HomePage({
         categories={categories}
         manufacturers={manufacturers}
         onNavigate={onNavigate}
+        onOpenPalette={onOpenPalette}
       />
 
       <BrandTicker categories={categories} manufacturers={manufacturers} />
@@ -58,12 +60,11 @@ export function HomePage({
       <section id="overview" className="border-b border-line bg-white py-9 md:py-12">
         <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
           <Reveal variant="left" className="lg:col-span-6">
-            <h2 className="m-0 font-display text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold leading-[1.16] tracking-[-0.02em] text-navy">
-              Browse components, inspect ratings, and draft a quote.
+            <h2 className="m-0 font-display text-[clamp(1.6rem,2.6vw,2.1rem)] font-normal leading-[1.16] tracking-[-0.02em] text-navy">
+              Parts, ratings, and quotes.
             </h2>
-            <p className="mb-0 mt-3 max-w-[52ch] text-[0.94rem] leading-[1.64] text-ink-secondary">
-              Filter across compute, power, RF, memory, analog, and MEMS parts. Open any part page
-              for full electrical tables, package details, and manufacturer info.
+            <p className="mb-0 mt-2.5 max-w-[46ch] text-[0.94rem] leading-[1.6] text-ink-secondary">
+              Six silicon families with structured specs and direct RFQs.
             </p>
             <dl className="m-0 mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4">
               <div>
@@ -99,8 +100,8 @@ export function HomePage({
                 />
               </div>
               <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-white px-4 py-2.5 text-[0.75rem] text-ink-secondary">
-                <span className="font-medium text-navy">{SITE_MEDIA.waferMacro.caption}</span>
-                <span className="tabular-mono text-[0.7rem] text-ink-muted">Silicon wafer</span>
+                <span className="font-medium text-navy">Silicon wafer</span>
+                <span className="tabular-mono text-[0.7rem] text-ink-muted">Macro</span>
               </figcaption>
             </figure>
           </Reveal>
@@ -168,12 +169,9 @@ export function HomePage({
                     <span className="tabular-mono text-[0.74rem] font-medium text-gold-text">
                       {mfr.region}
                     </span>
-                    <h3 className="m-0 mt-1.5 font-display text-[1.16rem] font-semibold leading-[1.28] text-navy group-hover:text-brand">
+                    <h3 className="m-0 mt-1.5 font-display text-[1.16rem] font-normal leading-[1.28] text-navy group-hover:text-brand">
                       {mfr.name}
                     </h3>
-                    <p className="m-0 mt-2.5 text-[0.86rem] leading-[1.6] text-ink-secondary">
-                      {mfr.focus}
-                    </p>
                   </div>
                   <span className="tabular-mono mt-6 inline-flex items-center justify-between border-t border-line pt-3.5 text-[0.74rem] font-semibold text-brand-mid">
                     <span>{mfr.processFocus}</span>
@@ -191,12 +189,11 @@ export function HomePage({
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-6 rounded-xl border border-line border-l-4 border-l-gold-dark bg-white p-6 sm:p-7">
             <div>
-              <h2 id="quote-cta-heading" className="m-0 font-display text-[1.28rem] font-semibold text-navy">
-                Need pricing or lead-time estimates?
+              <h2 id="quote-cta-heading" className="m-0 font-display text-[1.28rem] font-normal text-navy">
+                Need pricing or lead times?
               </h2>
-              <p className="mb-0 mt-1.5 max-w-[56ch] text-[0.9rem] leading-[1.6] text-ink-secondary">
-                Enter part numbers and quantities or upload a CSV BOM to generate a formatted quote
-                request you can export as TXT, CSV, or JSON.
+              <p className="mb-0 mt-1 text-[0.9rem] leading-[1.55] text-ink-secondary">
+                Send your parts list via WhatsApp or Email.
               </p>
             </div>
             <a

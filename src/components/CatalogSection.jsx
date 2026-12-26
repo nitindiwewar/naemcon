@@ -118,14 +118,14 @@ export function CatalogSection({
   }
 
   return (
-    <section id="catalog" className="py-7 md:py-10">
-      <div className="mx-auto max-w-[1280px] px-3 sm:px-4 md:px-7">
-        {/* Catalog toolbar */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="relative w-full min-w-0 flex-1 basis-full sm:basis-64">
+    <section id="catalog" className="bg-white py-6 md:py-8">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        {/* Clean flat catalog toolbar */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#DDE4ED] pb-4">
+          <div className="relative w-full min-w-0 flex-1 basis-full sm:basis-72">
             <SearchIcon
-              size={17}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-mid"
+              size={16}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]"
             />
             <label htmlFor="catalog-search" className="sr-only">
               Search part numbers, manufacturers, categories, packages, or specifications
@@ -136,31 +136,31 @@ export function CatalogSection({
               type="search"
               value={filters.search}
               onChange={(e) => onChangeFilter("search", e.target.value)}
-              placeholder="Search part #, manufacturer, GaN, 5nm, BGA, mmWave..."
+              placeholder="Search part number, manufacturer, package, or spec..."
               autoComplete="off"
-              className="h-11 w-full rounded border border-line-strong bg-white pl-10 pr-9 text-[0.9rem] text-ink placeholder:text-ink-muted focus:border-brand"
+              className="h-10 w-full rounded-md border border-[#C9D3E0] bg-white pl-9 pr-8 text-[0.86rem] text-[#102442] placeholder:text-[#6B7B90] focus:border-[#1649B8] focus:outline-none"
             />
             {filters.search && (
               <button
                 type="button"
-                className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[2px] text-ink-muted hover:bg-brand-wash hover:text-brand"
+                className="absolute right-1.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-[#64748B] hover:bg-[#F1F5FA] hover:text-[#102442]"
                 onClick={() => onChangeFilter("search", "")}
                 aria-label="Clear search query"
               >
-                <CloseIcon size={15} />
+                <CloseIcon size={14} />
               </button>
             )}
           </div>
 
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-2.5">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <button
               type="button"
-              className="inline-flex h-10 items-center gap-1.5 rounded border border-line-strong bg-white px-3 text-[0.82rem] font-bold text-navy hover:border-brand hover:bg-brand-wash hover:text-brand lg:hidden"
+              className="inline-flex h-10 items-center gap-1.5 rounded-md border border-[#C9D3E0] bg-white px-3 text-[0.82rem] font-medium text-[#102442] hover:border-[#1649B8] hover:text-[#1649B8] lg:hidden"
               onClick={() => setMobileFiltersOpen((prev) => !prev)}
               aria-expanded={mobileFiltersOpen}
               aria-controls="catalog-filters-panel"
             >
-              <FilterIcon size={15} />
+              <FilterIcon size={14} />
               <span>Filters{activeChips.length > 0 ? ` (${activeChips.length})` : ""}</span>
             </button>
 
@@ -172,13 +172,13 @@ export function CatalogSection({
                 id="catalog-sort"
                 value={filters.sort}
                 onChange={(e) => onChangeFilter("sort", e.target.value)}
-                className="h-10 w-full rounded border border-line-strong bg-white px-3 text-[0.86rem] text-ink sm:h-11 sm:w-auto"
+                className="h-10 w-full rounded-md border border-[#C9D3E0] bg-white px-3 text-[0.84rem] text-[#102442] focus:border-[#1649B8] focus:outline-none sm:w-auto"
               >
-                <option value="featured">Sort: Featured</option>
-                <option value="part-asc">Part Number: A–Z</option>
-                <option value="node-asc">Newest / Node First</option>
-                <option value="price-asc">Ref. Price: Low to High</option>
-                <option value="price-desc">Ref. Price: High to Low</option>
+                <option value="featured">Featured</option>
+                <option value="part-asc">Part No. A–Z</option>
+                <option value="node-asc">Process Node</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
               </select>
             </div>
 
@@ -186,87 +186,91 @@ export function CatalogSection({
               type="button"
               onClick={() => exportProductsCsv(filteredProducts, categoryMap, manufacturerMap)}
               disabled={filteredProducts.length === 0}
-              className="btn-soft inline-flex h-10 items-center gap-1.5 rounded border border-line-strong bg-white px-3 text-[0.8rem] font-semibold text-navy hover:border-brand hover:bg-brand-wash hover:text-brand disabled:opacity-40 sm:h-11"
-              title="Export matching catalog rows to CSV"
+              className="inline-flex h-10 items-center gap-1.5 rounded-md border border-[#C9D3E0] bg-white px-3 text-[0.82rem] font-medium text-[#102442] transition-colors hover:border-[#1649B8] hover:bg-[#F4F7FB] hover:text-[#1649B8] disabled:opacity-40"
+              title="Export matching rows to CSV"
             >
               <DownloadIcon size={14} />
               <span>CSV</span>
             </button>
 
             <div
-              className="inline-flex shrink-0 overflow-hidden rounded border border-line-strong bg-white"
+              className="inline-flex shrink-0 overflow-hidden rounded-md border border-[#C9D3E0] bg-white"
               role="group"
               aria-label="Catalog display view"
             >
               <button
                 type="button"
-                className={`inline-flex h-[38px] w-[38px] items-center justify-center sm:h-[42px] sm:w-[42px] ${
-                  viewMode === "grid" ? "bg-brand text-white" : "text-ink-muted hover:bg-paper"
+                className={`inline-flex h-[38px] w-[38px] items-center justify-center transition-colors ${
+                  viewMode === "grid"
+                    ? "bg-[#102442] text-white"
+                    : "text-[#5D7088] hover:bg-[#F4F7FB] hover:text-[#102442]"
                 }`}
                 onClick={() => onChangeViewMode("grid")}
                 aria-pressed={viewMode === "grid"}
                 aria-label="Card grid view"
                 title="Grid view"
               >
-                <GridIcon size={16} />
+                <GridIcon size={15} />
               </button>
               <button
                 type="button"
-                className={`inline-flex h-[38px] w-[38px] items-center justify-center sm:h-[42px] sm:w-[42px] ${
-                  viewMode === "table" ? "bg-brand text-white" : "text-ink-muted hover:bg-paper"
+                className={`inline-flex h-[38px] w-[38px] items-center justify-center border-l border-[#C9D3E0] transition-colors ${
+                  viewMode === "table"
+                    ? "bg-[#102442] text-white"
+                    : "text-[#5D7088] hover:bg-[#F4F7FB] hover:text-[#102442]"
                 }`}
                 onClick={() => onChangeViewMode("table")}
                 aria-pressed={viewMode === "table"}
                 aria-label="Parametric table view"
                 title="Table view"
               >
-                <TableIcon size={16} />
+                <TableIcon size={15} />
               </button>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-7">
-          {/* Filters sidebar */}
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-8">
+          {/* Flat architectural filter rail */}
           <aside
             id="catalog-filters-panel"
             className={`${
-              mobileFiltersOpen ? "animate-slide-down block" : "hidden"
-            } min-w-0 rounded-2xl border border-line bg-paper px-5 py-5 lg:sticky lg:top-[84px] lg:block`}
+              mobileFiltersOpen ? "block" : "hidden"
+            } min-w-0 border border-[#DCE3EC] bg-[#FAFBFD] p-4 lg:sticky lg:top-[84px] lg:block lg:border-0 lg:border-r lg:border-[#E2E8F0] lg:bg-transparent lg:p-0 lg:pr-6`}
             aria-label="Catalog filter controls"
           >
-            <div className="mb-4 flex items-center justify-between border-b border-line pb-2.5">
-              <h3 className="m-0 font-sans text-[0.82rem] font-semibold uppercase tracking-[0.12em] text-navy">
+            <div className="mb-4 flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
+              <h3 className="m-0 font-sans text-[0.76rem] font-semibold uppercase tracking-[0.1em] text-[#102442]">
                 Filters
               </h3>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  className="text-[0.8rem] font-semibold text-brand-mid hover:text-navy hover:underline"
+                  className="text-[0.76rem] font-medium text-[#1649B8] hover:underline"
                   onClick={onResetFilters}
                 >
-                  Reset All
+                  Reset
                 </button>
                 <button
                   type="button"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded border border-line-strong bg-white text-navy lg:hidden"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#C9D3E0] bg-white text-[#102442] lg:hidden"
                   onClick={() => setMobileFiltersOpen(false)}
                   aria-label="Close filters panel"
                 >
-                  <CloseIcon size={16} />
+                  <CloseIcon size={14} />
                 </button>
               </div>
             </div>
 
-            <div className="mb-4 border-b border-line pb-4">
-              <label htmlFor="filter-category" className="mb-2 block text-[0.76rem] font-bold text-navy">
+            <div className="mb-4 border-b border-[#E8EDF3] pb-4">
+              <label htmlFor="filter-category" className="mb-1.5 block text-[0.75rem] font-medium text-[#334660]">
                 Category
               </label>
               <select
                 id="filter-category"
                 value={filters.category}
                 onChange={(e) => onChangeFilter("category", e.target.value)}
-                className="h-[38px] w-full rounded border border-line-strong bg-white px-2.5 text-[0.86rem] text-ink"
+                className="h-9 w-full rounded border border-[#C9D3E0] bg-white px-2.5 text-[0.84rem] text-[#102442] focus:border-[#1649B8] focus:outline-none"
               >
                 <option value="all">All Categories</option>
                 {categories.map((cat) => (
@@ -277,15 +281,15 @@ export function CatalogSection({
               </select>
             </div>
 
-            <div className="mb-4 border-b border-line pb-4">
-              <label htmlFor="filter-manufacturer" className="mb-2 block text-[0.76rem] font-bold text-navy">
-                Manufacturer (Sample)
+            <div className="mb-4 border-b border-[#E8EDF3] pb-4">
+              <label htmlFor="filter-manufacturer" className="mb-1.5 block text-[0.75rem] font-medium text-[#334660]">
+                Manufacturer
               </label>
               <select
                 id="filter-manufacturer"
                 value={filters.manufacturer}
                 onChange={(e) => onChangeFilter("manufacturer", e.target.value)}
-                className="h-[38px] w-full rounded border border-line-strong bg-white px-2.5 text-[0.86rem] text-ink"
+                className="h-9 w-full rounded border border-[#C9D3E0] bg-white px-2.5 text-[0.84rem] text-[#102442] focus:border-[#1649B8] focus:outline-none"
               >
                 <option value="all">All Manufacturers</option>
                 {manufacturers.map((mfr) => (
@@ -296,17 +300,17 @@ export function CatalogSection({
               </select>
             </div>
 
-            <div className="mb-4 border-b border-line pb-4">
-              <span className="mb-2 block text-[0.76rem] font-bold text-navy">
-                Qualification Grade
+            <div className="mb-4 border-b border-[#E8EDF3] pb-4">
+              <span className="mb-2 block text-[0.75rem] font-medium text-[#334660]">
+                Grade
               </span>
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by grade">
+              <div className="flex flex-wrap gap-1" role="group" aria-label="Filter by grade">
                 <button
                   type="button"
-                  className={`rounded border px-2.5 py-1 text-[0.75rem] transition-colors ${
+                  className={`rounded border px-2 py-1 text-[0.74rem] transition-colors ${
                     filters.grade === "all"
-                      ? "border-brand bg-brand font-semibold text-white"
-                      : "border-line-strong bg-white font-medium text-ink-secondary hover:border-brand"
+                      ? "border-[#102442] bg-[#102442] font-medium text-white"
+                      : "border-[#C9D3E0] bg-white text-[#364A66] hover:border-[#1649B8] hover:text-[#1649B8]"
                   }`}
                   onClick={() => onChangeFilter("grade", "all")}
                   aria-pressed={filters.grade === "all"}
@@ -317,10 +321,10 @@ export function CatalogSection({
                   <button
                     key={grade}
                     type="button"
-                    className={`rounded border px-2.5 py-1 text-[0.75rem] transition-colors ${
+                    className={`rounded border px-2 py-1 text-[0.74rem] transition-colors ${
                       filters.grade === grade
-                        ? "border-brand bg-brand font-semibold text-white"
-                        : "border-line-strong bg-white font-medium text-ink-secondary hover:border-brand"
+                        ? "border-[#102442] bg-[#102442] font-medium text-white"
+                        : "border-[#C9D3E0] bg-white text-[#364A66] hover:border-[#1649B8] hover:text-[#1649B8]"
                     }`}
                     onClick={() => onChangeFilter("grade", grade)}
                     aria-pressed={filters.grade === grade}
@@ -331,15 +335,15 @@ export function CatalogSection({
               </div>
             </div>
 
-            <div className="mb-4 border-b border-line pb-4">
-              <label htmlFor="filter-package" className="mb-2 block text-[0.76rem] font-bold text-navy">
-                Package Footprint
+            <div className="mb-4 border-b border-[#E8EDF3] pb-4">
+              <label htmlFor="filter-package" className="mb-1.5 block text-[0.75rem] font-medium text-[#334660]">
+                Package
               </label>
               <select
                 id="filter-package"
                 value={filters.pkg}
                 onChange={(e) => onChangeFilter("pkg", e.target.value)}
-                className="h-[38px] w-full rounded border border-line-strong bg-white px-2.5 text-[0.86rem] text-ink"
+                className="h-9 w-full rounded border border-[#C9D3E0] bg-white px-2.5 text-[0.84rem] text-[#102442] focus:border-[#1649B8] focus:outline-none"
               >
                 <option value="all">All Packages</option>
                 {packages.map((pkg) => (
@@ -350,10 +354,10 @@ export function CatalogSection({
               </select>
             </div>
 
-            <div className="mb-4 border-b border-line pb-4">
+            <div className="mb-4 border-b border-[#E8EDF3] pb-4">
               <label
                 htmlFor="filter-availability"
-                className="flex cursor-pointer items-center gap-2 text-[0.8rem] font-medium text-ink-secondary"
+                className="flex cursor-pointer items-center gap-2 text-[0.8rem] text-[#364A66]"
               >
                 <input
                   id="filter-availability"
@@ -362,16 +366,18 @@ export function CatalogSection({
                   onChange={(e) =>
                     onChangeFilter("availability", e.target.checked ? "sample" : "all")
                   }
-                  className="h-4 w-4 accent-brand"
+                  className="h-3.5 w-3.5 accent-[#1649B8]"
                 />
-                <span>Sample Available Only</span>
+                <span>In stock (sample)</span>
               </label>
             </div>
 
-            <div className="mb-3">
-              <div className="mb-1.5 flex items-center justify-between text-[0.76rem] font-bold text-navy">
-                <label htmlFor="filter-price">Max Ref. Price (1+)</label>
-                <span className="tabular-mono text-gold-text">
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-[0.75rem] text-[#334660]">
+                <label htmlFor="filter-price" className="font-medium">
+                  Max Price (1+)
+                </label>
+                <span className="tabular-mono text-[#102442]">
                   {filters.maxPrice >= 100 ? "Any" : `$${filters.maxPrice}`}
                 </span>
               </div>
@@ -383,26 +389,24 @@ export function CatalogSection({
                 step="5"
                 value={filters.maxPrice}
                 onChange={(e) => onChangeFilter("maxPrice", Number(e.target.value))}
-                className="w-full accent-brand"
+                className="w-full accent-[#1649B8]"
               />
-              <div className="tabular-mono mt-0.5 flex justify-between text-[0.68rem] text-ink-muted">
+              <div className="tabular-mono mt-0.5 flex justify-between text-[0.68rem] text-[#6B7B90]">
                 <span>$5</span>
                 <span>$50</span>
                 <span>$100+</span>
               </div>
             </div>
-
-            <div className="mt-3.5 rounded-md border border-line bg-white px-3 py-2 text-[0.73rem] text-ink-muted">
-              Reference catalog — view only. Use Request Quote to prepare an inquiry.
-            </div>
           </aside>
 
           {/* Results area */}
           <div className="min-w-0">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="m-0 text-[0.88rem] text-ink-secondary" aria-live="polite">
-                Showing <strong className="tabular-mono text-navy">{filteredProducts.length}</strong>{" "}
-                {filteredProducts.length === 1 ? "sample part" : "sample parts"}
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <p className="m-0 text-[0.84rem] text-[#475569]" aria-live="polite">
+                <strong className="tabular-mono font-medium text-[#102442]">
+                  {filteredProducts.length}
+                </strong>{" "}
+                {filteredProducts.length === 1 ? "component" : "components"}
               </p>
 
               {activeChips.length > 0 && (
@@ -411,17 +415,17 @@ export function CatalogSection({
                     <button
                       key={chip.key}
                       type="button"
-                      className="animate-chip-in inline-flex items-center gap-1 rounded-full border border-brand-border bg-brand-wash px-3 py-0.5 text-[0.74rem] font-semibold text-navy transition-colors hover:border-brand"
+                      className="inline-flex items-center gap-1 rounded border border-[#C9D3E0] bg-[#F4F7FB] px-2 py-0.5 text-[0.74rem] text-[#102442] transition-colors hover:border-[#1649B8]"
                       onClick={chip.clear}
                       aria-label={`Remove filter ${chip.label}`}
                     >
                       <span>{chip.label}</span>
-                      <CloseIcon size={12} />
+                      <CloseIcon size={11} />
                     </button>
                   ))}
                   <button
                     type="button"
-                    className="px-1 text-[0.8rem] font-semibold text-brand-mid hover:text-navy hover:underline"
+                    className="px-1 text-[0.76rem] font-medium text-[#1649B8] hover:underline"
                     onClick={onResetFilters}
                   >
                     Clear all
@@ -431,30 +435,25 @@ export function CatalogSection({
             </div>
 
             {filteredProducts.length === 0 ? (
-              <div className="rounded-md border border-dashed border-line-strong bg-paper px-6 py-12 text-center">
-                <h3 className="m-0 mb-2 font-display text-[1.15rem] font-bold text-navy">
-                  No matching sample components
+              <div className="rounded-md border border-[#DCE3EC] bg-[#FAFBFD] px-6 py-12 text-center">
+                <h3 className="m-0 mb-1.5 font-sans text-[1rem] font-medium text-[#102442]">
+                  No matching components
                 </h3>
-                <p className="mx-auto mb-5 max-w-[44ch] text-[0.9rem] text-ink-secondary">
-                  Try broadening your search keywords, changing the manufacturer filter, or clearing
-                  active filters.
+                <p className="mx-auto mb-4 max-w-[40ch] text-[0.86rem] text-[#5D7088]">
+                  Adjust your search or clear active filters.
                 </p>
                 <button
                   type="button"
-                  className="inline-flex items-center justify-center rounded border border-brand bg-brand px-5 py-2.5 text-[0.9rem] font-bold text-white hover:bg-brand-hover"
+                  className="inline-flex items-center justify-center rounded-md bg-[#102442] px-4 py-2 text-[0.84rem] font-medium text-white hover:bg-[#1649B8]"
                   onClick={onResetFilters}
                 >
-                  Reset All Filters
+                  Reset Filters
                 </button>
               </div>
             ) : viewMode === "grid" ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {filteredProducts.map((product, idx) => (
-                  <div
-                    key={product.id}
-                    className="animate-stagger-in flex min-w-0"
-                    style={{ animationDelay: `${Math.min(idx, 9) * 35}ms` }}
-                  >
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                {filteredProducts.map((product) => (
+                  <div key={product.id} className="flex min-w-0">
                     <ProductCard
                       product={product}
                       categoryLabel={categoryMap[product.category] || product.category}
@@ -465,7 +464,7 @@ export function CatalogSection({
                 ))}
               </div>
             ) : (
-              <div className="animate-panel-in">
+              <div>
                 <ProductTable
                   products={filteredProducts}
                   categoryMap={categoryMap}

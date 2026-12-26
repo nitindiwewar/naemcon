@@ -15,17 +15,12 @@ export function ApplicationsAccordion({ categories, categoryCounts, onNavigate }
     <section className="border-b border-line bg-white py-10 md:py-14" aria-labelledby="apps-heading">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-[60ch]">
-            <p className="tabular-mono m-0 mb-2 text-[0.75rem] font-medium uppercase tracking-[0.09em] text-brand-mid">
-              Applications &amp; Families
-            </p>
-            <h2
-              id="apps-heading"
-              className="m-0 font-display text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold leading-[1.14] tracking-[-0.022em] text-navy"
-            >
-              Six core semiconductor families
-            </h2>
-          </div>
+          <h2
+            id="apps-heading"
+            className="m-0 font-display text-[clamp(1.75rem,3.2vw,2.5rem)] font-normal leading-[1.14] tracking-[-0.022em] text-navy"
+          >
+            Core families
+          </h2>
           <a
             href="/products"
             onClick={(e) => go(e, "/products")}
@@ -72,17 +67,14 @@ export function ApplicationsAccordion({ categories, categoryCounts, onNavigate }
                             {count} {count === 1 ? "part" : "parts"}
                           </span>
                         </div>
-                        <h3 className="m-0 mb-2 font-display text-[1.5rem] font-semibold tracking-[-0.02em] text-navy">
+                        <h3 className="m-0 mb-2 font-display text-[1.5rem] font-normal tracking-[-0.02em] text-navy">
                           {cat.name}
                         </h3>
                         <p className="tabular-mono m-0 mb-4 text-[0.74rem] font-semibold text-gold-text">
                           {cat.nodeRange}
                         </p>
-                        <p className="m-0 mb-3 text-[0.94rem] font-medium text-ink">
+                        <p className="m-0 text-[0.94rem] leading-[1.55] text-ink-secondary">
                           {cat.tagline}
-                        </p>
-                        <p className="m-0 text-[0.86rem] leading-[1.62] text-ink-secondary">
-                          {cat.uses}
                         </p>
                       </div>
 

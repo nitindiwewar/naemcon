@@ -54,12 +54,11 @@ export function ApplicationsPage({ products, initialSystemId = "", onNavigate })
       {/* Header */}
       <section className="border-b border-line bg-white py-8 md:py-11">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <h1 className="m-0 font-display text-[clamp(2rem,4vw,2.9rem)] font-semibold leading-[1.1] tracking-[-0.024em] text-navy">
+          <h1 className="m-0 font-display text-[clamp(2rem,4vw,2.9rem)] font-normal leading-[1.1] tracking-[-0.024em] text-navy">
             Applications
           </h1>
-          <p className="m-0 mt-3 max-w-[62ch] text-[1rem] leading-[1.64] text-ink-secondary">
-            Explore interactive reference architectures. Click any subsystem block in the diagram to
-            inspect its role and open the matching catalog component.
+          <p className="m-0 mt-2.5 max-w-[52ch] text-[0.98rem] leading-[1.55] text-ink-secondary">
+            Click any block to inspect its matching component.
           </p>
 
           {/* Architecture selector pills */}
