@@ -1,11 +1,19 @@
 /**
- * Destination contact details for outgoing RFQ requests.
- * - whatsappNumber: digits only including country code (e.g. "919876543210").
- *   Leave empty to open WhatsApp with the prefilled RFQ message so the sender picks a contact.
- * - email: recipient email address (e.g. "sales@naemcon.com").
- *   Leave empty to open the user's default mail client with the prefilled RFQ.
+ * Public frontend contact & map configuration.
+ * Values are loaded from Vite environment variables (VITE_*).
+ * Leave unset when verified business details are not yet provided; the UI
+ * explicitly indicates unconfigured items instead of displaying fake data.
  */
 export const CONTACT_CONFIG = {
-  whatsappNumber: "",
-  email: "",
+  companyName: "NAEMCON Semiconductors",
+  whatsappNumber: (import.meta.env.VITE_WHATSAPP_NUMBER || "").replace(/\D/g, ""),
+  whatsappPrefill:
+    "Hello, I would like to inquire about your semiconductor and electronic component products.",
+  email: (import.meta.env.VITE_CONTACT_EMAIL || "").trim(),
+  phone: (import.meta.env.VITE_CONTACT_PHONE || "").trim(),
+  address: (import.meta.env.VITE_OFFICE_ADDRESS || "").trim(),
+  businessHours: (import.meta.env.VITE_BUSINESS_HOURS || "").trim(),
+  mapsEmbedUrl: (import.meta.env.VITE_GOOGLE_MAPS_EMBED_URL || "").trim(),
+  mapsDirectionsUrl: (import.meta.env.VITE_GOOGLE_MAPS_DIRECTIONS_URL || "").trim(),
+  apiEndpoint: (import.meta.env.VITE_RFQ_API_URL || "/api/rfq").trim(),
 };

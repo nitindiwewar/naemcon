@@ -99,7 +99,7 @@ export function ToolsPage({ products, onNavigate }) {
   };
 
   return (
-    <div className="bg-white">
+    <div className="bg-white pt-[68px]">
       <section className="border-b border-line bg-white py-8 md:py-11">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <h1 className="m-0 font-display text-[clamp(2rem,4vw,2.9rem)] font-normal leading-[1.1] tracking-[-0.024em] text-navy">
@@ -147,7 +147,7 @@ export function ToolsPage({ products, onNavigate }) {
                     <button
                       type="button"
                       onClick={() => { setVds(400); setIdCurrent(20); setRdsMohm(28); setDuty(50); setFswKhz(250); setTrNs(10); setRthJC(0.65); }}
-                      className="rounded-full border border-gold-border bg-gold-wash px-3 py-1 text-[0.72rem] font-semibold text-gold-text hover:bg-gold-dark hover:text-navy-deep"
+                      className="rounded-full border border-[#CBD8EA] bg-[#EDF3FA] px-3 py-1 text-[0.72rem] font-semibold text-[#1749AD] hover:bg-[#1749AD] hover:text-white"
                     >
                       Preset: AX-G650
                     </button>
@@ -260,7 +260,7 @@ export function ToolsPage({ products, onNavigate }) {
                   <button
                     type="button"
                     onClick={() => { setAdcBits(32); setVref(2.5); setNoiseRmsUv(0.22); }}
-                    className="rounded-full border border-gold-border bg-gold-wash px-3 py-1 text-[0.72rem] font-semibold text-gold-text hover:bg-gold-dark hover:text-navy-deep"
+                    className="rounded-full border border-[#CBD8EA] bg-[#EDF3FA] px-3 py-1 text-[0.72rem] font-semibold text-[#1749AD] hover:bg-[#1749AD] hover:text-white"
                   >
                     Preset: AX-AD32 (132 dB)
                   </button>

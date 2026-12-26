@@ -33,11 +33,11 @@ export function ScrollProgress() {
   return (
     <div
       aria-hidden="true"
-      className="no-print pointer-events-none fixed inset-x-0 top-[60px] z-[60] h-[2px] bg-transparent md:top-[64px]"
+      className="no-print pointer-events-none fixed inset-x-0 top-[68px] z-[49] h-[2px] bg-transparent"
     >
       <div
         ref={barRef}
-        className="h-full w-full origin-left bg-gold-dark"
+        className="h-full w-full origin-left bg-[#1749AD]/80"
         style={{ transform: "scaleX(0)" }}
       />
     </div>

@@ -1,34 +1,58 @@
-import React, { useEffect, useRef } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
+
+const Processor3D = lazy(() =>
+  import("./Processor3D.jsx").then((m) => ({ default: m.Processor3D }))
+);
+
+const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 
 export function Hero({ onNavigate }) {
-  const sectionRef = useRef(null);
+  const wrapperRef = useRef(null);
+  const progressRef = useRef(0);
+  const pointerRef = useRef({ x: 0, y: 0 });
+  const textRef = useRef(null);
+  const cueRef = useRef(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
-  const go = (e, path) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    onNavigate(path);
-  };
-
-  // Zero-rerender scroll-linked depth & headline fade
   useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return undefined;
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    if (mq?.matches) return undefined;
+    const sync = () => setReducedMotion(Boolean(mq?.matches));
+    sync();
+    mq?.addEventListener?.("change", sync);
+    return () => mq?.removeEventListener?.("change", sync);
+  }, []);
 
+  // Scroll-driven vertical chip opening (zero React re-renders per scroll frame, zero blank gap)
+  useEffect(() => {
+    if (reducedMotion) return undefined;
     let rafId = 0;
-    const updateScroll = () => {
+
+    const update = () => {
       rafId = 0;
-      const height = Math.max(1, el.offsetHeight);
-      const progress = Math.min(1, Math.max(0, window.scrollY / height));
-      el.style.setProperty("--sy", progress.toFixed(4));
+      const el = wrapperRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+      const p = clamp(-rect.top / scrollable, 0, 1);
+      progressRef.current = p;
+
+      if (textRef.current) {
+        const shift = p * -38;
+        const opacity = 1 - clamp((p - 0.08) / 0.52, 0, 1);
+        textRef.current.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
+        textRef.current.style.opacity = opacity.toFixed(3);
+      }
+
+      if (cueRef.current) {
+        cueRef.current.style.opacity = String(clamp(1 - p * 4, 0, 1));
+      }
     };
 
     const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(updateScroll);
+      if (!rafId) rafId = window.requestAnimationFrame(update);
     };
 
-    updateScroll();
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {
@@ -36,109 +60,174 @@ export function Hero({ onNavigate }) {
       window.removeEventListener("resize", onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [reducedMotion]);
 
   const handleMouseMove = (e) => {
-    const el = sectionRef.current;
+    const el = wrapperRef.current;
     if (!el || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const rect = el.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    el.style.setProperty("--hx", `${(nx * 10).toFixed(2)}px`);
-    el.style.setProperty("--hy", `${(ny * 5).toFixed(2)}px`);
+    pointerRef.current = {
+      x: ((e.clientX - rect.left) / rect.width - 0.5) * 2,
+      y: ((e.clientY - rect.top) / rect.height - 0.5) * 2,
+    };
   };
 
   const handleMouseLeave = () => {
-    const el = sectionRef.current;
-    if (!el) return;
-    el.style.setProperty("--hx", "0px");
-    el.style.setProperty("--hy", "0px");
+    pointerRef.current = { x: 0, y: 0 };
   };
 
-  return (
-    <section
-      ref={sectionRef}
-      id="home"
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className="relative flex min-h-[calc(100dvh-64px)] flex-col justify-between overflow-hidden border-b border-line lg:h-[calc(100dvh-64px)]"
-      style={{
-        "--hx": "0px",
-        "--hy": "0px",
-        "--sy": "0",
-        background:
-          "linear-gradient(108deg, #FFFFFF 0%, #F6F8FB 46%, #E5ECF3 100%)",
-      }}
-    >
-      {/* Centered minimal studio copy stack */}
-      <div
-        className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center justify-center px-4 pb-2 pt-10 text-center sm:px-6 md:pt-12 [@media(max-height:780px)]:pt-6 lg:px-8"
+  const go = (e, path) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onNavigate(path);
+  };
+
+  if (reducedMotion) {
+    return (
+      <section
+        id="home"
+        className="relative flex min-h-[100dvh] flex-col justify-between overflow-hidden border-b border-[#E2E8F0] pt-[68px]"
         style={{
-          transform: "translate3d(0, calc(var(--sy, 0) * -38px), 0)",
-          opacity: "calc(1 - var(--sy, 0) * 1.15)",
+          background:
+            "linear-gradient(108deg, #FFFFFF 0%, #F7F9FC 48%, #EDF3FA 100%)",
         }}
       >
-        <p
-          className="hero-rise m-0 font-sans text-[0.76rem] font-normal uppercase tracking-[0.18em] text-[#2F3F55]"
-          style={{ animationDelay: "40ms" }}
-        >
-          Precision at every scale
-        </p>
-
-        <h1
-          className="hero-rise m-0 mt-4 font-display text-[clamp(2.65rem,6vw,4.9rem)] font-normal leading-[1.03] tracking-[-0.03em] text-[#0B1A30] [@media(max-height:780px)]:mt-3 [@media(max-height:780px)]:text-[clamp(2.35rem,5vw,4rem)]"
-          style={{ animationDelay: "120ms" }}
-        >
-          Beyond the Visible.
-        </h1>
-
-        <p
-          className="hero-rise m-0 mt-4 max-w-[44ch] text-[clamp(0.98rem,1.35vw,1.16rem)] font-normal leading-[1.5] text-[#1E2E44] [@media(max-height:780px)]:mt-2.5"
-          style={{ animationDelay: "210ms" }}
-        >
-          Engineering the foundations of tomorrow.
-        </p>
-
-        <div
-          className="hero-rise mt-7 [@media(max-height:780px)]:mt-5"
-          style={{ animationDelay: "300ms" }}
-        >
+        <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center justify-center px-4 pt-10 text-center sm:px-6 lg:px-8">
+          <p className="m-0 text-[0.74rem] font-medium uppercase tracking-[0.2em] text-[#475569]">
+            Precision at every scale
+          </p>
+          <h1 className="m-0 mt-4 text-[clamp(2.7rem,6vw,4.95rem)] font-medium leading-[1.03] tracking-[-0.032em] text-[#0B1929]">
+            Beyond the Visible.
+          </h1>
+          <p className="m-0 mt-4 max-w-[44ch] text-[clamp(0.98rem,1.3vw,1.14rem)] text-[#475569]">
+            Engineering the foundations of tomorrow.
+          </p>
           <a
             href="/products"
             onClick={(e) => go(e, "/products")}
-            className="btn-soft inline-flex h-11 items-center justify-center rounded-md bg-[#1649B8] px-6 font-sans text-[0.88rem] font-medium text-white shadow-[0_8px_20px_rgba(22,73,184,0.22)] transition-colors hover:bg-[#102442]"
+            className="btn-soft mt-7 inline-flex h-12 items-center justify-center rounded-lg bg-[#1749AD] px-7 text-[0.9rem] font-medium text-white shadow-[0_6px_18px_rgba(23,73,173,0.22)] hover:bg-[#123B8C]"
           >
             Explore Products
           </a>
         </div>
-      </div>
-
-      {/* Seamless full-width studio processor render anchored at the bottom edge */}
-      <div className="hero-chip-enter relative z-0 mt-auto w-full shrink-0 overflow-hidden">
-        <div
-          className="mx-auto w-full max-w-[1600px]"
-          style={{
-            transform:
-              "translate3d(var(--hx, 0px), calc(var(--hy, 0px) + var(--sy, 0) * -20px), 0) scale(calc(1.02 + var(--sy, 0) * 0.04))",
-            transition: "transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)",
-          }}
-        >
+        <div className="mx-auto w-full max-w-[1440px]">
           <img
             src="/images/hero-processor-studio.jpg"
-            alt="NAEMCON precision silicon processor on studio surface"
-            loading="eager"
-            decoding="async"
-            className="block h-auto w-full select-none object-cover object-bottom"
+            alt="NAEMCON semiconductor processor on studio surface"
+            className="block h-auto max-h-[46dvh] w-full object-cover object-bottom"
             style={{
-              maxHeight: "48dvh",
-              maskImage:
-                "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.65) 12%, #000 24%, #000 100%)",
-              WebkitMaskImage:
-                "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.65) 12%, #000 24%, #000 100%)",
+              maskImage: "linear-gradient(to bottom, transparent 0%, #000 22%, #000 100%)",
+              WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, #000 22%, #000 100%)",
             }}
           />
         </div>
-      </div>
-    </section>
+      </section>
+    );
+  }
+
+  return (
+    <div
+      ref={wrapperRef}
+      id="home"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="relative h-[185vh] bg-white lg:h-[210vh]"
+    >
+      <section
+        className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden border-b border-[#E2E8F0] pt-[68px]"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 55% at 50% 68%, #E6EEF8 0%, rgba(237,243,250,0.4) 50%, rgba(255,255,255,0) 78%), linear-gradient(108deg, #FFFFFF 0%, #F7F9FC 48%, #EDF3FA 100%)",
+        }}
+      >
+        {/* Centered studio headline — smoothly glides away as chip opens vertically */}
+        <div
+          ref={textRef}
+          className="relative z-20 mx-auto flex w-full max-w-[1280px] flex-col items-center px-4 pt-10 text-center sm:px-6 md:pt-14 [@media(max-height:760px)]:pt-6 lg:px-8"
+        >
+          <p className="hero-entrance m-0 text-[0.74rem] font-medium uppercase tracking-[0.2em] text-[#475569]">
+            Precision at every scale
+          </p>
+          <h1 className="m-0 mt-3.5 text-[clamp(2.65rem,5.8vw,4.85rem)] font-medium leading-[1.03] tracking-[-0.032em] text-[#0B1929]">
+            <span className="hero-word-mask">
+              <span className="hero-word-inner" style={{ animationDelay: "60ms" }}>
+                Beyond
+              </span>
+            </span>{" "}
+            <span className="hero-word-mask">
+              <span className="hero-word-inner" style={{ animationDelay: "140ms" }}>
+                the
+              </span>
+            </span>{" "}
+            <span className="hero-word-mask">
+              <span className="hero-word-inner" style={{ animationDelay: "220ms" }}>
+                Visible.
+              </span>
+            </span>
+          </h1>
+          <p
+            className="hero-entrance m-0 mt-3.5 max-w-[44ch] text-[clamp(0.96rem,1.25vw,1.12rem)] font-normal leading-[1.52] text-[#475569]"
+            style={{ animationDelay: "280ms" }}
+          >
+            Engineering the foundations of tomorrow.
+          </p>
+          <div className="hero-entrance mt-6" style={{ animationDelay: "350ms" }}>
+            <a
+              href="/products"
+              onClick={(e) => go(e, "/products")}
+              className="btn-soft inline-flex h-11 items-center justify-center rounded-lg bg-[#1749AD] px-7 text-[0.9rem] font-medium text-white shadow-[0_6px_18px_rgba(23,73,173,0.22)] hover:bg-[#123B8C]"
+            >
+              Explore Products
+            </a>
+          </div>
+        </div>
+
+        {/* Full-bleed WebGL PBR 3D Processor — stays visible throughout, opens vertically on scroll */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[68px] z-10">
+          <Suspense
+            fallback={
+              <div className="flex h-full items-end justify-center">
+                <img
+                  src="/images/hero-processor-studio.jpg"
+                  alt="NAEMCON semiconductor processor"
+                  className="block h-auto max-h-[46dvh] w-full max-w-[1440px] object-cover object-bottom"
+                  style={{
+                    maskImage: "linear-gradient(to bottom, transparent 0%, #000 22%, #000 100%)",
+                    WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, #000 22%, #000 100%)",
+                  }}
+                />
+              </div>
+            }
+          >
+            <Processor3D progressRef={progressRef} pointerRef={pointerRef} />
+          </Suspense>
+        </div>
+
+        {/* Subtle animated scroll-down guide */}
+        <button
+          ref={cueRef}
+          type="button"
+          onClick={() => {
+            document.getElementById("recommended")?.scrollIntoView({ behavior: "smooth" });
+          }}
+          aria-label="Scroll down to explore products"
+          className="animate-scroll-cue absolute bottom-5 left-1/2 z-20 inline-flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full border border-[#CBD8EA] bg-white/85 text-[#1749AD] shadow-sm transition-colors hover:border-[#1749AD] hover:bg-white"
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M8 3v10M4 9l4 4 4-4" />
+          </svg>
+        </button>
+      </section>
+    </div>
   );
 }

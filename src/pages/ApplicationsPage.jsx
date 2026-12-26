@@ -50,7 +50,7 @@ export function ApplicationsPage({ products, initialSystemId = "", onNavigate })
   };
 
   return (
-    <div className="bg-white">
+    <div className="bg-white pt-[68px]">
       {/* Header */}
       <section className="border-b border-line bg-white py-8 md:py-11">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">

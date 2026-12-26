@@ -8,7 +8,6 @@ export function ProductsPage({
   packages,
   shortcuts,
   filteredProducts,
-  totalProductCount,
   filters,
   onChangeFilter,
   onResetFilters,
@@ -19,7 +18,7 @@ export function ProductsPage({
   onNavigate,
 }) {
   return (
-    <>
+    <div className="bg-white pt-[68px]">
       <h1 className="sr-only">Products</h1>
       <CatalogSection
         categories={categories}
@@ -37,6 +36,6 @@ export function ProductsPage({
         searchInputRef={searchInputRef}
         onNavigate={onNavigate}
       />
-    </>
+    </div>
   );
 }

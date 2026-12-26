@@ -1,5 +1,6 @@
 import React from "react";
 import { BrandMark } from "./Icons.jsx";
+import { CONTACT_CONFIG } from "../data/contact.js";
 
 export function Footer({ categories, onNavigate }) {
   const go = (e, path) => {
@@ -7,37 +8,84 @@ export function Footer({ categories, onNavigate }) {
     e.preventDefault();
     onNavigate(path);
   };
+
   return (
-    <footer className="no-print border-t border-white/10 bg-navy-deep pb-6 pt-10 text-ink-inverse">
-      <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-8 border-b border-white/10 px-3 pb-7 sm:grid-cols-2 sm:px-5 lg:grid-cols-[1.45fr_1fr_0.9fr_1.15fr] lg:px-7">
-        <div className="min-w-0">
-          <div className="inline-flex items-center gap-2.5">
-            <BrandMark size={28} inverse />
-            <span className="flex flex-col leading-[1.1]">
-              <strong className="font-display text-[1.08rem] font-normal tracking-[0.09em] text-white">
+    <footer className="no-print border-t border-[#E2E8F0] bg-[#F7F9FC] text-[#0B1929]">
+      <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] lg:px-8">
+        <div>
+          <a
+            href="/"
+            onClick={(e) => go(e, "/")}
+            className="inline-flex items-center gap-2.5"
+            aria-label="NAEMCON Semiconductors home"
+          >
+            <BrandMark size={28} inverse={false} />
+            <span className="flex flex-col leading-none">
+              <strong className="text-[1.02rem] font-semibold tracking-[0.06em] text-[#0B1929]">
                 NAEMCON
               </strong>
-              <small className="text-[0.6rem] font-medium uppercase tracking-[0.09em] text-gold-dark">
-                Semiconductor
+              <small className="mt-0.5 text-[0.54rem] font-medium uppercase tracking-[0.22em] text-[#64748B]">
+                Semiconductors
               </small>
             </span>
-          </div>
-          <p className="mt-4 max-w-[30ch] text-[0.84rem] font-normal leading-[1.6] text-ink-inverse-muted">
-            Precision silicon catalog and RFQ platform.
+          </a>
+          <p className="mt-4 max-w-[34ch] text-[0.86rem] leading-[1.6] text-[#475569]">
+            Semiconductor and electronic component catalog covering compute, power, RF, memory,
+            analog, and sensing families.
           </p>
+          <a
+            href="/request-quote"
+            onClick={(e) => go(e, "/request-quote")}
+            className="btn-soft mt-5 inline-flex h-9 items-center rounded-lg bg-[#1749AD] px-4 text-[0.8rem] font-medium text-white hover:bg-[#123B8C]"
+          >
+            Request a Quote
+          </a>
         </div>
 
-        <div className="min-w-0">
-          <h4 className="m-0 mb-3.5 font-sans text-[0.74rem] font-medium uppercase tracking-[0.14em] text-gold-dark">
+        <div>
+          <h4 className="m-0 mb-3.5 text-[0.76rem] font-semibold uppercase tracking-[0.08em] text-[#0B1929]">
+            Navigation
+          </h4>
+          <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-[0.85rem]">
+            <li>
+              <a href="/" onClick={(e) => go(e, "/")} className="text-[#475569] hover:text-[#1749AD]">
+                Home
+              </a>
+            </li>
+            <li>
+              <a href="/products" onClick={(e) => go(e, "/products")} className="text-[#475569] hover:text-[#1749AD]">
+                Products
+              </a>
+            </li>
+            <li>
+              <a href="/manufacturers" onClick={(e) => go(e, "/manufacturers")} className="text-[#475569] hover:text-[#1749AD]">
+                Manufacturers
+              </a>
+            </li>
+            <li>
+              <a href="/about" onClick={(e) => go(e, "/about")} className="text-[#475569] hover:text-[#1749AD]">
+                About Us
+              </a>
+            </li>
+            <li>
+              <a href="/contact" onClick={(e) => go(e, "/contact")} className="text-[#475569] hover:text-[#1749AD]">
+                Contact Us
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="m-0 mb-3.5 text-[0.76rem] font-semibold uppercase tracking-[0.08em] text-[#0B1929]">
             Categories
           </h4>
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-[0.85rem]">
             {categories.map((cat) => (
               <li key={cat.id}>
                 <a
                   href={`/products?category=${encodeURIComponent(cat.id)}`}
-                  className="text-[0.85rem] text-ink-inverse-muted transition-colors hover:text-white"
                   onClick={(e) => go(e, `/products?category=${encodeURIComponent(cat.id)}`)}
+                  className="text-[#475569] hover:text-[#1749AD]"
                 >
                   {cat.name}
                 </a>
@@ -46,35 +94,41 @@ export function Footer({ categories, onNavigate }) {
           </ul>
         </div>
 
-        <div className="min-w-0">
-          <h4 className="m-0 mb-3.5 font-sans text-[0.74rem] font-medium uppercase tracking-[0.14em] text-gold-dark">
-            Navigation
+        <div>
+          <h4 className="m-0 mb-3.5 text-[0.76rem] font-semibold uppercase tracking-[0.08em] text-[#0B1929]">
+            Contact
           </h4>
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            <li><a href="/" onClick={(e) => go(e, "/")} className="text-[0.85rem] text-ink-inverse-muted transition-colors hover:text-white">Home</a></li>
-            <li><a href="/products" onClick={(e) => go(e, "/products")} className="text-[0.85rem] text-ink-inverse-muted transition-colors hover:text-white">Products</a></li>
-            <li><a href="/applications" onClick={(e) => go(e, "/applications")} className="text-[0.85rem] text-ink-inverse-muted transition-colors hover:text-white">Applications</a></li>
-            <li><a href="/tools" onClick={(e) => go(e, "/tools")} className="text-[0.85rem] text-ink-inverse-muted transition-colors hover:text-white">Engineering Tools</a></li>
-            <li><a href="/manufacturers" onClick={(e) => go(e, "/manufacturers")} className="text-[0.85rem] text-ink-inverse-muted transition-colors hover:text-white">Manufacturers</a></li>
-            <li><a href="/request-quote" onClick={(e) => go(e, "/request-quote")} className="text-[0.85rem] text-ink-inverse-muted transition-colors hover:text-white">Request Quote</a></li>
-          </ul>
-        </div>
-
-        <div className="min-w-0">
-          <h4 className="m-0 mb-3.5 font-sans text-[0.74rem] font-medium uppercase tracking-[0.14em] text-gold-dark">
-            Notice
-          </h4>
-          <p className="m-0 max-w-[30ch] text-[0.82rem] leading-[1.6] text-ink-inverse-muted">
-            Sample catalog data for reference and quote drafting.
-          </p>
+          <div className="space-y-2 text-[0.85rem] text-[#475569]">
+            {CONTACT_CONFIG.email ? (
+              <p className="m-0">
+                <a href={`mailto:${CONTACT_CONFIG.email}`} className="hover:text-[#1749AD]">
+                  {CONTACT_CONFIG.email}
+                </a>
+              </p>
+            ) : (
+              <p className="m-0 text-[#64748B]">Email: Pending configuration</p>
+            )}
+            {CONTACT_CONFIG.phone ? (
+              <p className="m-0">
+                <a href={`tel:${CONTACT_CONFIG.phone.replace(/[^\d+]/g, "")}`} className="hover:text-[#1749AD]">
+                  {CONTACT_CONFIG.phone}
+                </a>
+              </p>
+            ) : (
+              <p className="m-0 text-[#64748B]">Phone: Pending configuration</p>
+            )}
+            {CONTACT_CONFIG.address && (
+              <p className="m-0 leading-[1.55]">{CONTACT_CONFIG.address}</p>
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2 px-3 pt-5 text-[0.76rem] text-[#8da5c2] sm:px-5 md:px-7">
-        <span>© {new Date().getFullYear()} NAEMCON Semiconductor</span>
-        <span className="tabular-mono">
-          View-only catalog · Local RFQ drafts · Photos: Unsplash &amp; Wikimedia CC0
-        </span>
+      <div className="border-t border-[#E2E8F0]">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-2 px-4 py-5 text-[0.78rem] text-[#64748B] sm:px-6 lg:px-8">
+          <span>© {new Date().getFullYear()} NAEMCON Semiconductors. All rights reserved.</span>
+          <span>Reference catalog data · Pricing on request</span>
+        </div>
       </div>
     </footer>
   );

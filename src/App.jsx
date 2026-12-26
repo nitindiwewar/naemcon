@@ -3,10 +3,10 @@ import {
   CATEGORIES,
   MANUFACTURERS,
   GRADES,
-  APPLICATION_DOMAINS,
   QUICK_SHORTCUTS,
   PRODUCTS,
 } from "./data/products.js";
+import { BROWSE_CATEGORIES } from "./data/categories.js";
 import {
   filterAndSortProducts,
   getUniquePackages,
@@ -19,12 +19,15 @@ import { Footer } from "./components/Footer.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
 import { CommandPalette } from "./components/CommandPalette.jsx";
 import { RequestQuoteModal } from "./components/RequestQuoteModal.jsx";
+import { FloatingWhatsApp } from "./components/FloatingWhatsApp.jsx";
 import { HomePage } from "./pages/HomePage.jsx";
 import { ProductsPage } from "./pages/ProductsPage.jsx";
 import { ProductDetailPage } from "./pages/ProductDetailPage.jsx";
 import { ApplicationsPage } from "./pages/ApplicationsPage.jsx";
 import { ToolsPage } from "./pages/ToolsPage.jsx";
 import { ManufacturersPage } from "./pages/ManufacturersPage.jsx";
+import { AboutPage } from "./pages/AboutPage.jsx";
+import { ContactPage } from "./pages/ContactPage.jsx";
 
 const INITIAL_FILTERS = {
   search: "",
@@ -32,18 +35,41 @@ const INITIAL_FILTERS = {
   manufacturer: "all",
   grade: "all",
   pkg: "all",
-  availability: "all",
-  maxPrice: 100,
+  family: "",
   sort: "featured",
 };
 
-const PAGE_TITLES = {
-  "/": "NAEMCON Semiconductor — Electronic Components & Specifications",
-  "/products": "Products — NAEMCON Semiconductor",
-  "/applications": "Applications & Block Diagrams — NAEMCON Semiconductor",
-  "/tools": "Engineering Tools — NAEMCON Semiconductor",
-  "/manufacturers": "Manufacturers — NAEMCON Semiconductor",
-  "/request-quote": "Request Quote — NAEMCON Semiconductor",
+const PAGE_META = {
+  "/": {
+    title: "NAEMCON Semiconductors — Beyond the Visible.",
+    description:
+      "Precision semiconductor and electronic component catalog across compute, power, RF, memory, analog, and sensing families.",
+  },
+  "/products": {
+    title: "Products — NAEMCON Semiconductors",
+    description:
+      "Browse electronic components, explore technical specifications, filter by family or grade, and request quotes.",
+  },
+  "/manufacturers": {
+    title: "Manufacturers — NAEMCON Semiconductors",
+    description: "Explore reference manufacturer profiles listed in the NAEMCON catalog.",
+  },
+  "/about": {
+    title: "About Us — NAEMCON Semiconductors",
+    description: "Learn about NAEMCON Semiconductors and our component families.",
+  },
+  "/contact": {
+    title: "Contact Us — NAEMCON Semiconductors",
+    description: "Contact the NAEMCON Semiconductors team with component or sourcing inquiries.",
+  },
+  "/applications": {
+    title: "Applications — NAEMCON Semiconductors",
+    description: "Interactive reference architectures and subsystem component mappings.",
+  },
+  "/tools": {
+    title: "Engineering Tools — NAEMCON Semiconductors",
+    description: "Client-side calculators for power losses, ADC resolution, and RC filters.",
+  },
 };
 
 function parseFiltersFromSearch(searchString) {
@@ -53,6 +79,7 @@ function parseFiltersFromSearch(searchString) {
   const grade = params.get("grade");
   const pkg = params.get("pkg");
   const q = params.get("q");
+  const family = params.get("family") || "";
   return {
     ...INITIAL_FILTERS,
     category: category && CATEGORIES.some((c) => c.id === category) ? category : "all",
@@ -61,6 +88,7 @@ function parseFiltersFromSearch(searchString) {
     grade: grade && GRADES.includes(grade) ? grade : "all",
     pkg: pkg || "all",
     search: q || "",
+    family,
   };
 }
 
@@ -71,6 +99,7 @@ function buildProductsUrl(filters) {
   if (filters.grade !== "all") params.set("grade", filters.grade);
   if (filters.pkg !== "all") params.set("pkg", filters.pkg);
   if (filters.search.trim()) params.set("q", filters.search.trim());
+  if (filters.family) params.set("family", filters.family);
   const qs = params.toString();
   return qs ? `/products?${qs}` : "/products";
 }
@@ -82,13 +111,17 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [quotePartId, setQuotePartId] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const searchInputRef = useRef(null);
 
-  // Global keyboard shortcut: Ctrl+K / Cmd+K or "/" opens Command Palette
   useEffect(() => {
     const onKeyDown = (e) => {
       const tag = e.target?.tagName;
-      const isInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target?.isContentEditable;
+      const isInput =
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        e.target?.isContentEditable;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPaletteOpen((prev) => !prev);
@@ -101,13 +134,10 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [paletteOpen]);
 
-  // Sync filters from URL when navigating via links or browser Back/Forward
   useEffect(() => {
     if (path === "/products") {
       setFilters((prev) => ({
         ...parseFiltersFromSearch(search),
-        availability: prev.availability,
-        maxPrice: prev.maxPrice,
         sort: prev.sort,
       }));
     }
@@ -122,18 +152,6 @@ export default function App() {
       ) || null
     );
   }, [productSlug]);
-
-  const initialRfqPartId = useMemo(() => {
-    if (path !== "/request-quote") return "";
-    const params = new URLSearchParams(search || "");
-    const raw = params.get("part") || "";
-    if (!raw) return "";
-    const lower = raw.toLowerCase();
-    const matched = PRODUCTS.find(
-      (p) => p.id.toLowerCase() === lower || p.partNumber.toLowerCase() === lower
-    );
-    return matched ? matched.id : "";
-  }, [path, search]);
 
   const handleAppNavigate = useCallback(
     (to, options) => {
@@ -159,42 +177,65 @@ export default function App() {
 
   useEffect(() => {
     if (path !== "/request-quote") return;
-    setQuotePartId(initialRfqPartId);
+    const params = new URLSearchParams(search || "");
+    const raw = params.get("part") || "";
+    const lower = raw.toLowerCase();
+    const matched = PRODUCTS.find(
+      (p) => p.id.toLowerCase() === lower || p.partNumber.toLowerCase() === lower
+    );
+    setQuotePartId(matched?.id || "");
     setQuoteModalOpen(true);
-  }, [path, initialRfqPartId]);
+  }, [path, search]);
 
   const closeQuoteModal = useCallback(() => {
     setQuoteModalOpen(false);
+    setQuotePartId("");
     if (path === "/request-quote") {
-      navigate("/", { replace: true, preserveScroll: true });
+      navigate("/", { replace: true });
     }
   }, [navigate, path]);
 
-  // Update browser tab title per page
+  // Dynamic SEO title & meta description
   useEffect(() => {
+    let title = "Page Not Found — NAEMCON Semiconductors";
+    let desc = PAGE_META["/"].description;
     if (productSlug) {
-      document.title = activeProduct
-        ? `${activeProduct.partNumber} — ${activeProduct.name} | NAEMCON Semiconductor`
-        : "Part Not Found — NAEMCON Semiconductor";
-      return;
+      if (activeProduct) {
+        title = `${activeProduct.partNumber} — ${activeProduct.name} | NAEMCON Semiconductors`;
+        desc = activeProduct.summary;
+      } else {
+        title = "Part Not Found — NAEMCON Semiconductors";
+      }
+    } else if (PAGE_META[path]) {
+      title = PAGE_META[path].title;
+      desc = PAGE_META[path].description;
+    } else if (path === "/request-quote") {
+      title = "Request a Quote — NAEMCON Semiconductors";
     }
-    document.title = PAGE_TITLES[path] || "Page Not Found — NAEMCON Semiconductor";
+    document.title = title;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute("content", desc);
   }, [path, productSlug, activeProduct]);
 
   const packages = useMemo(() => getUniquePackages(PRODUCTS), []);
-  const categoryCounts = useMemo(() => getCategoryCounts(PRODUCTS), []);
   const manufacturerCounts = useMemo(() => getManufacturerCounts(PRODUCTS), []);
 
-  const filteredProducts = useMemo(
-    () => filterAndSortProducts(PRODUCTS, filters),
-    [filters]
-  );
+  const filteredProducts = useMemo(() => {
+    if (filters.family) return [];
+    return filterAndSortProducts(PRODUCTS, filters);
+  }, [filters]);
+
+  const activeFamilyLabel = useMemo(() => {
+    if (!filters.family) return "";
+    const match = BROWSE_CATEGORIES.find((c) => c.id === filters.family);
+    return match ? match.name : filters.family;
+  }, [filters.family]);
 
   const handleFilterChange = useCallback(
-    (key, value) => {
+    (field, value) => {
       setFilters((prev) => {
-        const next = { ...prev, [key]: value };
-        if (path === "/products" && ["category", "manufacturer", "grade", "pkg"].includes(key)) {
+        const next = { ...prev, [field]: value, family: "" };
+        if (path === "/products") {
           navigate(buildProductsUrl(next), { replace: true, preserveScroll: true });
         }
         return next;
@@ -240,9 +281,7 @@ export default function App() {
           products={PRODUCTS}
           categories={CATEGORIES}
           manufacturers={MANUFACTURERS}
-          categoryCounts={categoryCounts}
           onNavigate={handleAppNavigate}
-          onOpenPalette={() => setPaletteOpen(true)}
         />
       );
     }
@@ -258,6 +297,7 @@ export default function App() {
           filteredProducts={filteredProducts}
           totalProductCount={PRODUCTS.length}
           filters={filters}
+          activeFamilyLabel={activeFamilyLabel}
           onChangeFilter={handleFilterChange}
           onResetFilters={handleResetFilters}
           onApplyShortcut={handleApplyShortcut}
@@ -307,12 +347,7 @@ export default function App() {
     }
 
     if (path === "/tools") {
-      return (
-        <ToolsPage
-          products={PRODUCTS}
-          onNavigate={handleAppNavigate}
-        />
-      );
+      return <ToolsPage products={PRODUCTS} onNavigate={handleAppNavigate} />;
     }
 
     if (path === "/manufacturers") {
@@ -322,22 +357,30 @@ export default function App() {
           manufacturerCounts={manufacturerCounts}
           activeManufacturer={filters.manufacturer}
           onViewManufacturerProducts={handleViewManufacturerProducts}
+          onNavigate={handleAppNavigate}
         />
       );
     }
 
+    if (path === "/about") {
+      return <AboutPage onNavigate={handleAppNavigate} />;
+    }
+
+    if (path === "/contact") {
+      return <ContactPage onNavigate={handleAppNavigate} />;
+    }
+
     return (
-      <section className="py-20">
-        <div className="mx-auto max-w-[680px] px-4 text-center">
-          <span className="tabular-mono mb-2 inline-block text-[0.75rem] font-bold uppercase tracking-[0.14em] text-gold-text">
+      <section className="pt-[140px] pb-24">
+        <div className="mx-auto max-w-[640px] px-4 text-center">
+          <p className="tabular-mono m-0 text-[0.76rem] font-semibold uppercase tracking-[0.14em] text-[#1749AD]">
             404 · Not Found
-          </span>
-          <h1 className="m-0 mb-3 font-display text-[2rem] font-bold text-navy">
+          </p>
+          <h1 className="m-0 mt-2 text-[2.25rem] font-semibold text-[#0B1929]">
             Page not found
           </h1>
-          <p className="m-0 mb-6 text-[0.96rem] text-ink-secondary">
-            The requested route does not exist in this catalog. Use the navigation bar or return to
-            the Home page.
+          <p className="m-0 mt-3 text-[0.96rem] text-[#475569]">
+            The requested URL does not exist. Use the navigation bar or return to the homepage.
           </p>
           <a
             href="/"
@@ -345,7 +388,7 @@ export default function App() {
               e.preventDefault();
               navigate("/");
             }}
-            className="inline-flex items-center justify-center rounded border border-brand bg-brand px-5 py-2.5 text-[0.9rem] font-bold text-white hover:bg-brand-hover"
+            className="btn-soft mt-6 inline-flex h-11 items-center justify-center rounded-lg bg-[#1749AD] px-6 text-[0.9rem] font-medium text-white hover:bg-[#123B8C]"
           >
             Return to Home
           </a>
@@ -355,53 +398,28 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen min-w-0 flex-col overflow-x-clip bg-white text-ink">
-      <div aria-hidden="true" className="site-corner-wash">
-        <svg className="corner-circuit corner-circuit-top-left" viewBox="0 0 240 240" fill="none">
-          <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M75 18v30m25-36v36m25-36v36m25-30v30M75 192v30m25-24v36m25-36v36m25-30v30M18 75h30m-36 25h36m-36 25h36m-30 25h30m144-75h30m-36 25h36m-36 25h36m-30 25h30" />
-            <rect x="48" y="48" width="144" height="144" rx="12" />
-            <rect x="69" y="69" width="102" height="102" rx="7" />
-            <path d="M86 86h68v68H86zM98 86v68m18-68v68m18-68v68M86 98h68m-68 18h68m-68 18h68" />
-            <path d="M48 100H28V76H9m183 64h18v-24h24M100 48V32H82V9m40 183v18h26v13" />
-            <circle cx="120" cy="120" r="10" fill="#C4AA78" stroke="none" />
-            <circle cx="9" cy="76" r="3" fill="currentColor" stroke="none" />
-            <circle cx="231" cy="116" r="3" fill="currentColor" stroke="none" />
-            <circle cx="82" cy="9" r="3" fill="currentColor" stroke="none" />
-            <circle cx="168" cy="233" r="3" fill="currentColor" stroke="none" />
-          </g>
-        </svg>
-        <svg className="corner-circuit corner-circuit-bottom-right" viewBox="0 0 240 240" fill="none">
-          <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M75 18v30m25-36v36m25-36v36m25-30v30M75 192v30m25-24v36m25-36v36m25-30v30M18 75h30m-36 25h36m-36 25h36m-30 25h30m144-75h30m-36 25h36m-36 25h36m-30 25h30" />
-            <rect x="48" y="48" width="144" height="144" rx="12" />
-            <rect x="69" y="69" width="102" height="102" rx="7" />
-            <path d="M86 86h68v68H86zM98 86v68m18-68v68m18-68v68M86 98h68m-68 18h68m-68 18h68" />
-            <path d="M48 100H28V76H9m183 64h18v-24h24M100 48V32H82V9m40 183v18h26v13" />
-            <circle cx="120" cy="120" r="10" fill="#C4AA78" stroke="none" />
-            <circle cx="9" cy="76" r="3" fill="currentColor" stroke="none" />
-            <circle cx="231" cy="116" r="3" fill="currentColor" stroke="none" />
-            <circle cx="82" cy="9" r="3" fill="currentColor" stroke="none" />
-            <circle cx="168" cy="233" r="3" fill="currentColor" stroke="none" />
-          </g>
-        </svg>
-      </div>
+    <div className="flex min-h-screen min-w-0 flex-col overflow-x-clip bg-white text-[#0B1929]">
       <a
         href="#main-content"
-        className="fixed -top-24 left-4 z-[999] rounded bg-navy px-4 py-2.5 text-sm font-bold text-white transition-[top] duration-150 focus:top-3"
+        className="fixed -top-24 left-4 z-[999] rounded-lg bg-[#0B1929] px-4 py-2.5 text-sm font-medium text-white transition-[top] duration-150 focus:top-3"
       >
         Skip to main content
       </a>
 
       <Header
         currentPath={isKnownRoute ? path : ""}
-        categories={CATEGORIES}
-        products={PRODUCTS}
         onNavigate={handleAppNavigate}
-        onOpenPalette={() => setPaletteOpen(true)}
+        onMenuToggle={setMobileMenuOpen}
       />
 
       <ScrollProgress />
+
+      {/* Subtle cobalt sweep bar firing smoothly on every route transition */}
+      <div
+        key={`sweep-${path}-${productSlug || ""}`}
+        aria-hidden="true"
+        className="animate-route-sweep no-print pointer-events-none fixed inset-x-0 top-[68px] z-[51] h-[2px] bg-[#1749AD]"
+      />
 
       <main id="main-content" className="min-w-0 flex-1">
         <div key={`${path}-${productSlug || ""}`} className="animate-page-enter">
@@ -425,8 +443,9 @@ export default function App() {
         manufacturers={MANUFACTURERS}
         initialPartId={quotePartId}
         onClose={closeQuoteModal}
-        onNavigate={handleAppNavigate}
       />
+
+      <FloatingWhatsApp hidden={quoteModalOpen || mobileMenuOpen} />
     </div>
   );
 }

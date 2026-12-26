@@ -6,6 +6,8 @@ const STATIC_PATHS = new Set([
   "/applications",
   "/tools",
   "/manufacturers",
+  "/about",
+  "/contact",
   "/request-quote",
 ]);
 

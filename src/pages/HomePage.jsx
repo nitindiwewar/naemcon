@@ -1,40 +1,53 @@
 import React from "react";
 import { Hero } from "../components/Hero.jsx";
-import { SITE_MEDIA } from "../data/media.js";
-import { DeviceSequence } from "../components/DeviceSequence.jsx";
-import { ApplicationsAccordion } from "../components/ApplicationsAccordion.jsx";
-import { FeaturedCarousel } from "../components/FeaturedCarousel.jsx";
-import { ProcessStrip } from "../components/ProcessStrip.jsx";
-import { BrandTicker, PartNumberTicker } from "../components/HorizontalTicker.jsx";
-import { HorizontalScrollShowcase } from "../components/HorizontalScrollShowcase.jsx";
+import { ProductCard } from "../components/ProductCard.jsx";
+import { CategoryIcon } from "../components/CategoryIcon.jsx";
 import { Reveal } from "../components/Reveal.jsx";
+import { BROWSE_CATEGORIES, buildCategoryHref } from "../data/categories.js";
 import { ArrowRightIcon } from "../components/Icons.jsx";
 
-export function HomePage({
-  products,
-  categories,
-  manufacturers,
-  categoryCounts,
-  onNavigate,
-  onOpenPalette,
-}) {
+function getMonogram(name) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+}
+
+const HOW_IT_WORKS = [
+  {
+    step: "01",
+    title: "Find Your Component",
+    description: "Browse the catalog by category or search directly by part number.",
+  },
+  {
+    step: "02",
+    title: "Request a Quote",
+    description: "Submit your required part numbers, quantities, and contact details.",
+  },
+  {
+    step: "03",
+    title: "Connect With Our Team",
+    description: "Our team reviews your inquiry and follows up with next steps.",
+  },
+];
+
+export function HomePage({ products, categories, manufacturers, onNavigate }) {
   const categoryMap = Object.fromEntries(categories.map((c) => [c.id, c.shortName]));
-  const carouselParts = products.filter((p) =>
-    [
-      "ax-n900",
-      "ax-m420",
-      "ax-g650",
-      "ax-s1200",
-      "ax-rf28",
-      "ax-op400",
-      "ax-lp5x",
-      "ax-mr64",
-      "ax-ad32",
-      "ax-imu6",
-    ].includes(p.id)
-  );
-  const flagship = products.find((p) => p.id === "ax-n900") || products[0];
-  const secondary = products.find((p) => p.id === "ax-g650") || products[1];
+  const manufacturerMap = Object.fromEntries(manufacturers.map((m) => [m.id, m]));
+
+  // Distinct sets — no duplicate cards between Recommended & Featured
+  const recommendedIds = ["ax-n900", "ax-g650", "ax-rf28", "ax-ad32"];
+  const featuredIds = ["ax-m420", "ax-s1200", "ax-lp5x", "ax-imu6"];
+
+  const recommendedProducts = recommendedIds
+    .map((id) => products.find((p) => p.id === id))
+    .filter(Boolean);
+  const featuredProducts = featuredIds
+    .map((id) => products.find((p) => p.id === id))
+    .filter(Boolean);
 
   const go = (e, path) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -44,165 +57,218 @@ export function HomePage({
 
   return (
     <>
-      <Hero
-        productCount={products.length}
-        categoryCount={categories.length}
-        manufacturerCount={manufacturers.length}
-        categories={categories}
-        manufacturers={manufacturers}
-        onNavigate={onNavigate}
-        onOpenPalette={onOpenPalette}
-      />
+      {/* 2 & 3. Light Studio Hero + Scroll-Driven Chip Expansion Animation */}
+      <Hero onNavigate={onNavigate} />
 
-      <BrandTicker categories={categories} manufacturers={manufacturers} />
-
-      {/* Compact Editorial Overview Split */}
-      <section id="overview" className="border-b border-line bg-white py-9 md:py-12">
-        <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
-          <Reveal variant="left" className="lg:col-span-6">
-            <h2 className="m-0 font-display text-[clamp(1.6rem,2.6vw,2.1rem)] font-normal leading-[1.16] tracking-[-0.02em] text-navy">
-              Parts, ratings, and quotes.
-            </h2>
-            <p className="mb-0 mt-2.5 max-w-[46ch] text-[0.94rem] leading-[1.6] text-ink-secondary">
-              Six silicon families with structured specs and direct RFQs.
-            </p>
-            <dl className="m-0 mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4">
-              <div>
-                <dt className="text-[0.7rem] text-ink-muted">Parts</dt>
-                <dd className="tabular-mono m-0 mt-0.5 text-[1.05rem] font-semibold text-navy">
-                  {products.length}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[0.7rem] text-ink-muted">Categories</dt>
-                <dd className="tabular-mono m-0 mt-0.5 text-[1.05rem] font-semibold text-navy">
-                  {categories.length}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[0.7rem] text-ink-muted">Manufacturers</dt>
-                <dd className="tabular-mono m-0 mt-0.5 text-[1.05rem] font-semibold text-navy">
-                  {manufacturers.length}
-                </dd>
-              </div>
-            </dl>
-          </Reveal>
-
-          <Reveal variant="right" delay={80} className="lg:col-span-6">
-            <figure className="m-0 overflow-hidden rounded-xl border border-line bg-navy-deep shadow-[0_10px_28px_rgba(14,49,98,0.08)]">
-              <div className="relative aspect-[16/10] max-h-[290px] w-full overflow-hidden">
-                <img
-                  src={SITE_MEDIA.waferMacro.src}
-                  alt={SITE_MEDIA.waferMacro.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="block h-full w-full object-cover object-center"
-                />
-              </div>
-              <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-white px-4 py-2.5 text-[0.75rem] text-ink-secondary">
-                <span className="font-medium text-navy">Silicon wafer</span>
-                <span className="tabular-mono text-[0.7rem] text-ink-muted">Macro</span>
-              </figcaption>
-            </figure>
-          </Reveal>
-        </div>
-      </section>
-
-      <Reveal variant="up">
-        <ApplicationsAccordion
-          categories={categories}
-          categoryCounts={categoryCounts}
-          onNavigate={onNavigate}
-        />
-      </Reveal>
-
-      <HorizontalScrollShowcase categories={categories} onNavigate={onNavigate} />
-
-      <Reveal variant="zoom">
-        <FeaturedCarousel
-          products={carouselParts}
-          categoryMap={categoryMap}
-          onNavigate={onNavigate}
-        />
-      </Reveal>
-
-      <Reveal variant="up">
-        <DeviceSequence featuredProduct={flagship} secondaryProduct={secondary} />
-      </Reveal>
-
-      <Reveal variant="up">
-        <ProcessStrip />
-      </Reveal>
-
-      <PartNumberTicker products={products} onNavigate={onNavigate} />
-
-      {/* Editorial Manufacturer Line Card */}
-      <section className="border-b border-line bg-white py-10 md:py-14" aria-labelledby="home-mfr-heading">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
-            <div className="max-w-[58ch]">
-              <h2
-                id="home-mfr-heading"
-                className="m-0 font-display text-[clamp(1.65rem,3vw,2.2rem)] font-semibold leading-[1.15] tracking-[-0.02em] text-navy"
-              >
-                Manufacturers
-              </h2>
-            </div>
-            <a
-              href="/manufacturers"
-              onClick={(e) => go(e, "/manufacturers")}
-              className="inline-flex items-center gap-1.5 text-[0.88rem] font-bold text-brand hover:text-navy hover:underline"
+      {/* 4. Recommended Products (accurate label — no invented star ratings) */}
+      <section id="recommended" className="border-b border-[#E2E8F0] bg-white py-16 md:py-20" aria-labelledby="recommended-heading">
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+          <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <h2
+              id="recommended-heading"
+              className="m-0 text-[clamp(1.75rem,3vw,2.35rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-[#0B1929]"
             >
-              All profiles <ArrowRightIcon size={14} />
+              Recommended Products
+            </h2>
+            <a
+              href="/products"
+              onClick={(e) => go(e, "/products")}
+              className="group inline-flex items-center gap-1.5 text-[0.88rem] font-medium text-[#1749AD] hover:text-[#123B8C]"
+            >
+              <span>View All Products</span>
+              <ArrowRightIcon size={14} className="arrow-nudge" />
             </a>
-          </div>
+          </Reveal>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {manufacturers.map((mfr, idx) => (
-              <Reveal key={mfr.id} delay={idx * 45}>
-                <a
-                  href={`/products?manufacturer=${encodeURIComponent(mfr.id)}`}
-                  onClick={(e) => go(e, `/products?manufacturer=${encodeURIComponent(mfr.id)}`)}
-                  className="card-motion group flex h-full min-w-0 flex-col justify-between rounded-2xl border border-line bg-paper p-7 hover:border-brand hover:bg-white"
-                >
-                  <div>
-                    <span className="tabular-mono text-[0.74rem] font-medium text-gold-text">
-                      {mfr.region}
-                    </span>
-                    <h3 className="m-0 mt-1.5 font-display text-[1.16rem] font-normal leading-[1.28] text-navy group-hover:text-brand">
-                      {mfr.name}
-                    </h3>
-                  </div>
-                  <span className="tabular-mono mt-6 inline-flex items-center justify-between border-t border-line pt-3.5 text-[0.74rem] font-semibold text-brand-mid">
-                    <span>{mfr.processFocus}</span>
-                    <ArrowRightIcon size={13} className="arrow-nudge" />
-                  </span>
-                </a>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {recommendedProducts.map((product, idx) => (
+              <Reveal key={product.id} delay={idx * 45} className="h-full">
+                <ProductCard
+                  product={product}
+                  categoryLabel={categoryMap[product.category] || product.category}
+                  manufacturer={manufacturerMap[product.manufacturerId]}
+                  onNavigate={onNavigate}
+                />
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Quote Callout */}
-      <section className="bg-paper py-10 md:py-12" aria-labelledby="quote-cta-heading">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-6 rounded-xl border border-line border-l-4 border-l-gold-dark bg-white p-6 sm:p-7">
+      {/* 5. Product Categories — All 18 Required Categories */}
+      <section
+        className="border-b border-[#E2E8F0] bg-[#F7F9FC] py-16 md:py-20"
+        aria-labelledby="categories-heading"
+      >
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+          <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 id="quote-cta-heading" className="m-0 font-display text-[1.28rem] font-normal text-navy">
-                Need pricing or lead times?
+              <p className="m-0 text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-[#1749AD]">
+                Component Catalog
+              </p>
+              <h2
+                id="categories-heading"
+                className="m-0 mt-1.5 text-[clamp(1.75rem,3vw,2.35rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-[#0B1929]"
+              >
+                Browse Categories
               </h2>
-              <p className="mb-0 mt-1 text-[0.9rem] leading-[1.55] text-ink-secondary">
-                Send your parts list via WhatsApp or Email.
+            </div>
+            <a
+              href="/products"
+              onClick={(e) => go(e, "/products")}
+              className="btn-soft inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-4 text-[0.84rem] font-medium text-[#0B1929] hover:border-[#1749AD] hover:text-[#1749AD]"
+            >
+              <span>View Catalog</span>
+              <ArrowRightIcon size={14} />
+            </a>
+          </Reveal>
+
+          <Reveal delay={60}>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            {BROWSE_CATEGORIES.map((cat) => (
+              <a
+                key={cat.id}
+                href={buildCategoryHref(cat)}
+                onClick={(e) => go(e, buildCategoryHref(cat))}
+                className="group flex min-h-[72px] items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1749AD]/45 hover:bg-[#EDF3FA]/60 hover:shadow-[0_6px_18px_rgba(11,25,41,0.05)]"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EDF3FA] text-[#1749AD] transition-colors group-hover:bg-[#1749AD] group-hover:text-white">
+                  <CategoryIcon name={cat.iconKey} size={17} />
+                </span>
+                <span className="text-[0.82rem] font-medium leading-snug text-[#0B1929] group-hover:text-[#1749AD]">
+                  {cat.name}
+                </span>
+              </a>
+            ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 6. Featured Products (distinct selection) */}
+      <section className="border-b border-[#E2E8F0] bg-white py-16 md:py-20" aria-labelledby="featured-heading">
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+          <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <h2
+              id="featured-heading"
+              className="m-0 text-[clamp(1.75rem,3vw,2.35rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-[#0B1929]"
+            >
+              Featured Products
+            </h2>
+            <a
+              href="/products"
+              onClick={(e) => go(e, "/products")}
+              className="group inline-flex items-center gap-1.5 text-[0.88rem] font-medium text-[#1749AD] hover:text-[#123B8C]"
+            >
+              <span>View All Products</span>
+              <ArrowRightIcon size={14} className="arrow-nudge" />
+            </a>
+          </Reveal>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {featuredProducts.map((product, idx) => (
+              <Reveal key={product.id} delay={idx * 45} className="h-full">
+                <ProductCard
+                  product={product}
+                  categoryLabel={categoryMap[product.category] || product.category}
+                  manufacturer={manufacturerMap[product.manufacturerId]}
+                  onNavigate={onNavigate}
+                />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Explore Manufacturers */}
+      <section
+        className="border-b border-[#E2E8F0] bg-[#EDF3FA]/60 py-16 md:py-20"
+        aria-labelledby="manufacturers-heading"
+      >
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+          <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2
+                id="manufacturers-heading"
+                className="m-0 text-[clamp(1.75rem,3vw,2.35rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-[#0B1929]"
+              >
+                Explore Manufacturers
+              </h2>
+              <p className="m-0 mt-2 text-[0.95rem] text-[#475569]">
+                Filter catalog components by reference manufacturer profile.
               </p>
             </div>
             <a
-              href="/request-quote"
-              onClick={(e) => go(e, "/request-quote")}
-              className="btn-soft group inline-flex shrink-0 items-center gap-2 rounded-md bg-navy px-5 py-2.5 text-[0.88rem] font-semibold text-white hover:bg-brand"
+              href="/manufacturers"
+              onClick={(e) => go(e, "/manufacturers")}
+              className="btn-soft inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#CBD8EA] bg-white px-4 text-[0.84rem] font-medium text-[#0B1929] hover:border-[#1749AD] hover:text-[#1749AD]"
             >
-              Request Quote <ArrowRightIcon size={14} className="arrow-nudge" />
+              <span>View All Manufacturers</span>
+              <ArrowRightIcon size={14} />
             </a>
+          </Reveal>
+
+          <Reveal delay={60}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {manufacturers.map((mfr) => (
+              <a
+                key={mfr.id}
+                href={`/products?manufacturer=${encodeURIComponent(mfr.id)}`}
+                onClick={(e) =>
+                  go(e, `/products?manufacturer=${encodeURIComponent(mfr.id)}`)
+                }
+                className="group flex items-center gap-4 rounded-xl border border-[#E2E8F0] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1749AD]/45 hover:shadow-[0_10px_26px_rgba(11,25,41,0.06)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="tabular-mono flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F7F9FC] text-[0.92rem] font-semibold text-[#0B1929] transition-colors group-hover:border-[#1749AD] group-hover:bg-[#EDF3FA] group-hover:text-[#1749AD]"
+                >
+                  {getMonogram(mfr.name)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="m-0 truncate text-[0.96rem] font-semibold text-[#0B1929] group-hover:text-[#1749AD]">
+                    {mfr.name}
+                  </h3>
+                  <p className="m-0 mt-0.5 truncate text-[0.78rem] text-[#64748B]">
+                    {mfr.processFocus}
+                  </p>
+                </div>
+                <ArrowRightIcon size={15} className="arrow-nudge shrink-0 text-[#64748B] group-hover:text-[#1749AD]" />
+              </a>
+            ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 8. How It Works (clean 3-step row) */}
+      <section className="bg-white py-16 md:py-20" aria-labelledby="how-heading">
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+          <Reveal className="mb-10 max-w-[52ch]">
+            <h2
+              id="how-heading"
+              className="m-0 text-[clamp(1.75rem,3vw,2.25rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-[#0B1929]"
+            >
+              How It Works
+            </h2>
+          </Reveal>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {HOW_IT_WORKS.map((item, idx) => (
+              <Reveal key={item.step} delay={idx * 70}>
+                <div className="h-full rounded-xl border border-[#E2E8F0] bg-[#F7F9FC] p-6 transition-transform duration-250 hover:-translate-y-0.5">
+                  <span className="tabular-mono inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#1749AD] text-[0.76rem] font-semibold text-white">
+                    {item.step}
+                  </span>
+                  <h3 className="m-0 mt-4 text-[1.06rem] font-semibold text-[#0B1929]">
+                    {item.title}
+                  </h3>
+                  <p className="m-0 mt-2 text-[0.88rem] leading-[1.6] text-[#475569]">
+                    {item.description}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>

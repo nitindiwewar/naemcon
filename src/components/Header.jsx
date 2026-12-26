@@ -1,119 +1,35 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { BROWSE_CATEGORIES, buildCategoryHref } from "../data/categories.js";
 import { BrandMark, MenuIcon, CloseIcon } from "./Icons.jsx";
+import { CategoryIcon } from "./CategoryIcon.jsx";
 
-function CategoryLineIcon({ iconKey }) {
-  const common = {
-    width: 17,
-    height: 17,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: "1.65",
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-    "aria-hidden": true,
-  };
-
-  switch (iconKey) {
-    case "mcu-soc":
-      return (
-        <svg {...common}>
-          <rect x="6" y="6" width="12" height="12" rx="2" />
-          <rect x="9.5" y="9.5" width="5" height="5" rx="0.5" />
-          <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
-        </svg>
-      );
-    case "power-gan":
-      return (
-        <svg {...common}>
-          <path d="M13 2L4.5 13h6.5L10 22l9.5-11H13l0-9z" />
-        </svg>
-      );
-    case "rf-photonics":
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="2" />
-          <path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14" />
-        </svg>
-      );
-    case "memory":
-      return (
-        <svg {...common}>
-          <path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z" />
-          <path d="M3 12l9 4.5 9-4.5" />
-          <path d="M3 16.5l9 4.5 9-4.5" />
-        </svg>
-      );
-    case "analog-adc":
-      return (
-        <svg {...common}>
-          <path d="M4 7h6M14 7h6M4 12h2M10 12h10M4 17h10M18 17h2" />
-          <circle cx="12" cy="7" r="2" />
-          <circle cx="8" cy="12" r="2" />
-          <circle cx="16" cy="17" r="2" />
-        </svg>
-      );
-    case "sensors-mems":
-    default:
-      return (
-        <svg {...common}>
-          <path d="M3 12h4l2.5-6 4 12 2.5-6H21" />
-        </svg>
-      );
-  }
-}
-
-function ArrowUpRightIcon() {
-  return (
-    <svg
-      width="13"
-      height="13"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6" />
-    </svg>
-  );
-}
-
-export function Header({ currentPath, categories = [], products = [], onNavigate, onOpenPalette }) {
+export function Header({ currentPath, onNavigate, onMenuToggle }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef(null);
   const closeTimerRef = useRef(0);
 
-  const groupedCategories = useMemo(
-    () =>
-      categories.map((cat) => ({
-        ...cat,
-        items: products.filter((p) => p.category === cat.id),
-      })),
-    [categories, products]
-  );
+  const isHome = currentPath === "/";
+  const useSolidSurface = scrolled || !isHome || productsOpen || menuOpen;
 
-  const clearCloseTimer = () => {
-    if (closeTimerRef.current) {
-      window.clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = 0;
-    }
-  };
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  const openProductsMenu = () => {
-    clearCloseTimer();
-    setProductsOpen(true);
-  };
-
-  const scheduleCloseProductsMenu = () => {
-    clearCloseTimer();
-    closeTimerRef.current = window.setTimeout(() => {
-      setProductsOpen(false);
-    }, 120);
-  };
+  useEffect(() => {
+    onMenuToggle?.(menuOpen);
+    if (!menuOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [menuOpen, onMenuToggle]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -122,10 +38,17 @@ export function Header({ currentPath, categories = [], products = [], onNavigate
         setProductsOpen(false);
       }
     };
+    const onClickOutside = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setProductsOpen(false);
+      }
+    };
     window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onClickOutside);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      clearCloseTimer();
+      document.removeEventListener("mousedown", onClickOutside);
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     };
   }, []);
 
@@ -135,15 +58,24 @@ export function Header({ currentPath, categories = [], products = [], onNavigate
     setMobileProductsOpen(false);
   }, [currentPath]);
 
-  const navItems = [
-    { href: "/", label: "Home" },
-    { href: "/products", label: "Products", hasMenu: true },
-    { href: "/manufacturers", label: "Manufacturers" },
-    { href: "/#overview", label: "About Us" },
-    { href: "/request-quote", label: "Contact Us" },
-  ];
+  const clearCloseTimer = () => {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = 0;
+    }
+  };
 
-  const handleLinkClick = (e, href) => {
+  const openProducts = () => {
+    clearCloseTimer();
+    setProductsOpen(true);
+  };
+
+  const scheduleCloseProducts = () => {
+    clearCloseTimer();
+    closeTimerRef.current = window.setTimeout(() => setProductsOpen(false), 140);
+  };
+
+  const handleNav = (e, href) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     clearCloseTimer();
@@ -152,47 +84,64 @@ export function Header({ currentPath, categories = [], products = [], onNavigate
     onNavigate(href);
   };
 
+  const navItems = [
+    { href: "/", label: "Home" },
+    { href: "/products", label: "Products", hasMenu: true },
+    { href: "/manufacturers", label: "Manufacturers" },
+    { href: "/about", label: "About Us" },
+    { href: "/contact", label: "Contact Us" },
+  ];
+
   const isProductsActive =
     currentPath === "/products" || currentPath.startsWith("/products/");
 
   return (
     <header
-      className="no-print sticky top-0 z-50 border-b-2 border-[#C4AA78] bg-[#06070a] text-white"
-      onMouseLeave={scheduleCloseProductsMenu}
+      ref={headerRef}
+      onMouseLeave={scheduleCloseProducts}
+      className={`no-print fixed inset-x-0 top-0 z-50 h-[68px] transition-colors duration-250 ${
+        useSolidSurface
+          ? "border-b border-[#E2E8F0] bg-white/90 shadow-[0_1px_12px_rgba(11,25,41,0.05)] backdrop-blur-md"
+          : "border-b border-transparent bg-transparent"
+      }`}
     >
-      <div className="mx-auto flex h-[64px] max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-full max-w-[1360px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <a
           href="/"
-          onClick={(e) => handleLinkClick(e, "/")}
+          onClick={(e) => handleNav(e, "/")}
           className="inline-flex items-center gap-2.5"
-          aria-label="NAEMCON Semiconductor home"
+          aria-label="NAEMCON Semiconductors home"
         >
-          <BrandMark size={28} inverse className="h-7 w-7" />
+          <BrandMark size={28} inverse={false} className="h-7 w-7 shrink-0" />
           <span className="flex flex-col leading-none">
-            <strong className="font-display text-[1.12rem] font-normal tracking-[0.14em] text-[#D2B87A]">
+            <strong className="text-[1.06rem] font-semibold tracking-[0.06em] text-[#0B1929]">
               NAEMCON
             </strong>
+            <small className="mt-0.5 text-[0.54rem] font-medium uppercase tracking-[0.22em] text-[#64748B]">
+              Semiconductors
+            </small>
           </span>
         </a>
 
-        <div className="hidden h-full items-center gap-8 lg:flex">
-          <nav className="flex h-full items-center gap-8" aria-label="Primary navigation">
+        {/* Desktop nav */}
+        <div className="hidden h-full items-center gap-7 lg:flex">
+          <nav className="flex h-full items-center gap-7" aria-label="Primary navigation">
             {navItems.map((item) => {
-              const isActive = item.hasMenu
+              const active = item.hasMenu
                 ? isProductsActive || productsOpen
                 : currentPath === item.href;
 
-              if (item.hasMenu && groupedCategories.length > 0) {
+              if (item.hasMenu) {
                 return (
                   <div
                     key={item.href}
                     className="flex h-full items-center"
-                    onMouseEnter={openProductsMenu}
-                    onMouseLeave={scheduleCloseProductsMenu}
-                    onFocus={openProductsMenu}
+                    onMouseEnter={openProducts}
+                    onMouseLeave={scheduleCloseProducts}
+                    onFocus={openProducts}
                     onBlur={(e) => {
                       if (!e.currentTarget.contains(e.relatedTarget)) {
-                        scheduleCloseProductsMenu();
+                        scheduleCloseProducts();
                       }
                     }}
                   >
@@ -201,22 +150,22 @@ export function Header({ currentPath, categories = [], products = [], onNavigate
                       aria-current={isProductsActive ? "page" : undefined}
                       aria-expanded={productsOpen}
                       aria-haspopup="true"
-                      onClick={(e) => handleLinkClick(e, item.href)}
-                      className={`inline-flex items-center gap-1.5 border-b-2 py-1 text-[0.86rem] font-normal transition-colors ${
-                        isActive
-                          ? "border-[#C4AA78] text-white"
-                          : "border-transparent text-white/85 hover:text-white"
+                      onClick={(e) => handleNav(e, item.href)}
+                      className={`inline-flex items-center gap-1 py-2 text-[0.875rem] font-medium transition-colors ${
+                        active
+                          ? "text-[#1749AD]"
+                          : "text-[#0B1929]/85 hover:text-[#1749AD]"
                       }`}
                     >
                       <span>{item.label}</span>
                       <svg
-                        width="11"
-                        height="11"
+                        width="12"
+                        height="12"
                         viewBox="0 0 12 12"
                         fill="none"
                         aria-hidden="true"
                         className={`transition-transform duration-200 ${
-                          productsOpen ? "rotate-180 text-[#C4AA78]" : "opacity-80"
+                          productsOpen ? "rotate-180 text-[#1749AD]" : "opacity-65"
                         }`}
                       >
                         <path
@@ -236,13 +185,13 @@ export function Header({ currentPath, categories = [], products = [], onNavigate
                 <a
                   key={item.href}
                   href={item.href}
-                  aria-current={currentPath === item.href ? "page" : undefined}
-                  onClick={(e) => handleLinkClick(e, item.href)}
-                  onMouseEnter={scheduleCloseProductsMenu}
-                  className={`border-b-2 py-1 text-[0.86rem] font-normal transition-colors ${
-                    isActive
-                      ? "border-[#C4AA78] text-white"
-                      : "border-transparent text-white/85 hover:text-white"
+                  aria-current={active ? "page" : undefined}
+                  onClick={(e) => handleNav(e, item.href)}
+                  onMouseEnter={scheduleCloseProducts}
+                  className={`py-2 text-[0.875rem] font-medium transition-colors ${
+                    active
+                      ? "text-[#1749AD]"
+                      : "text-[#0B1929]/85 hover:text-[#1749AD]"
                   }`}
                 >
                   {item.label}
@@ -253,67 +202,64 @@ export function Header({ currentPath, categories = [], products = [], onNavigate
 
           <a
             href="/request-quote"
-            onClick={(e) => handleLinkClick(e, "/request-quote")}
-            className="inline-flex h-9 items-center rounded-full bg-[#B59843] px-5 font-sans text-[0.8rem] font-medium text-white shadow-[0_6px_18px_rgba(181,152,67,0.28)] transition-colors hover:bg-[#C7AA55]"
+            onClick={(e) => handleNav(e, "/request-quote")}
+            className="btn-soft inline-flex h-10 items-center rounded-lg bg-[#1749AD] px-5 text-[0.84rem] font-medium text-white shadow-[0_2px_10px_rgba(23,73,173,0.18)] hover:bg-[#123B8C]"
           >
-            RFQ Form
+            Request a Quote
           </a>
         </div>
 
+        {/* Mobile menu button */}
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/20 text-white transition-colors hover:border-[#C4AA78]/70 hover:bg-white/5 lg:hidden"
-          onClick={() => setMenuOpen((open) => !open)}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#0B1929] transition-colors hover:border-[#1749AD] hover:text-[#1749AD] lg:hidden"
+          onClick={() => setMenuOpen((prev) => !prev)}
           aria-expanded={menuOpen}
+          aria-controls="mobile-nav-drawer"
           aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
         >
           {menuOpen ? <CloseIcon size={18} /> : <MenuIcon size={18} />}
         </button>
       </div>
 
-      {/* Full-width warm-ivory Browse Categories mega-menu (desktop) */}
-      {productsOpen && groupedCategories.length > 0 && (
+      {/* Desktop Products Dropdown (light theme, 18 categories) */}
+      {productsOpen && (
         <div
-          className="absolute inset-x-0 top-[calc(100%+2px)] z-[70] hidden border-b-2 border-[#C4AA78] bg-[#FAF5EA] text-[#111824] shadow-[0_24px_54px_rgba(0,0,0,0.22)] lg:block"
-          onMouseEnter={openProductsMenu}
-          onMouseLeave={scheduleCloseProductsMenu}
+          className="animate-dropdown-in absolute inset-x-0 top-full hidden border-b border-[#E2E8F0] bg-white shadow-[0_20px_50px_rgba(11,25,41,0.08)] lg:block"
+          onMouseEnter={openProducts}
+          onMouseLeave={scheduleCloseProducts}
         >
-          <div className="mx-auto max-w-[1280px] px-4 py-7 sm:px-6 lg:px-8">
-            <div className="flex items-end justify-between gap-6 border-b border-[#E5DEC9] pb-4">
+          <div className="mx-auto max-w-[1360px] px-8 py-7">
+            <div className="mb-5 flex items-end justify-between border-b border-[#E2E8F0] pb-4">
               <div>
-                <p className="m-0 font-sans text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#8C7344]">
+                <p className="m-0 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[#1749AD]">
                   Component Catalog
                 </p>
-                <p className="m-0 mt-1 font-display text-[1.75rem] font-normal leading-tight tracking-[-0.015em] text-[#101824]">
-                  Browse categories
+                <p className="m-0 mt-1 text-[1.25rem] font-semibold tracking-[-0.02em] text-[#0B1929]">
+                  Browse Categories
                 </p>
               </div>
               <a
                 href="/products"
-                onClick={(e) => handleLinkClick(e, "/products")}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#DCD3BD] bg-white px-4 py-2 text-[0.8rem] font-medium text-[#101824] transition-colors hover:border-[#C4AA78] hover:bg-[#F3ECDA]"
+                onClick={(e) => handleNav(e, "/products")}
+                className="btn-soft inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F7F9FC] px-4 py-2 text-[0.82rem] font-medium text-[#0B1929] hover:border-[#1749AD] hover:text-[#1749AD]"
               >
-                <span>View catalog</span>
-                <ArrowUpRightIcon />
+                View Catalog →
               </a>
             </div>
 
-            <div className="mt-6 grid grid-cols-3 gap-x-8 gap-y-5">
-              {groupedCategories.map((cat) => (
+            <div className="grid grid-cols-6 gap-2.5">
+              {BROWSE_CATEGORIES.map((cat) => (
                 <a
                   key={cat.id}
-                  href={`/products?category=${encodeURIComponent(cat.id)}`}
-                  onClick={(e) =>
-                    handleLinkClick(e, `/products?category=${encodeURIComponent(cat.id)}`)
-                  }
-                  className="group flex items-center gap-3.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-[#F2EBD9]"
+                  href={buildCategoryHref(cat)}
+                  onClick={(e) => handleNav(e, buildCategoryHref(cat))}
+                  className="group flex items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-[0.82rem] font-medium text-[#0B1929] transition-colors hover:border-[#CBD8EA] hover:bg-[#EDF3FA]"
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EFE7CE] text-[#8A6D29] transition-colors group-hover:bg-[#B59843] group-hover:text-white">
-                    <CategoryLineIcon iconKey={cat.iconKey} />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EDF3FA] text-[#1749AD] transition-colors group-hover:bg-[#1749AD] group-hover:text-white">
+                    <CategoryIcon name={cat.iconKey} size={15} />
                   </span>
-                  <span className="font-sans text-[0.9rem] font-medium text-[#1A212B] transition-colors group-hover:text-[#7D6328]">
-                    {cat.name}
-                  </span>
+                  <span className="leading-tight">{cat.name}</span>
                 </a>
               ))}
             </div>
@@ -321,48 +267,48 @@ export function Header({ currentPath, categories = [], products = [], onNavigate
         </div>
       )}
 
-      {/* Mobile drawer */}
+      {/* Mobile full-height drawer */}
       {menuOpen && (
         <nav
-          className="flex flex-col border-t border-white/10 bg-[#0b0d11] px-4 py-2 lg:hidden"
+          id="mobile-nav-drawer"
+          className="flex max-h-[calc(100dvh-68px)] flex-col overflow-y-auto border-t border-[#E2E8F0] bg-white px-4 py-4 shadow-[0_18px_40px_rgba(11,25,41,0.12)] lg:hidden"
           aria-label="Mobile navigation"
         >
           {navItems.map((item) => {
-            if (item.hasMenu && groupedCategories.length > 0) {
+            if (item.hasMenu) {
               return (
-                <div key={item.href} className="border-b border-white/10">
+                <div key={item.href} className="border-b border-[#E2E8F0]">
                   <div className="flex items-center justify-between">
                     <a
                       href={item.href}
-                      aria-current={isProductsActive ? "page" : undefined}
-                      onClick={(e) => handleLinkClick(e, item.href)}
-                      className={`flex-1 px-2 py-3 text-[0.88rem] font-normal transition-colors hover:text-white ${
-                        isProductsActive ? "text-[#D2B87A]" : "text-white/85"
+                      onClick={(e) => handleNav(e, item.href)}
+                      className={`flex-1 py-3.5 text-[0.95rem] font-medium ${
+                        isProductsActive ? "text-[#1749AD]" : "text-[#0B1929]"
                       }`}
                     >
                       {item.label}
                     </a>
                     <button
                       type="button"
-                      onClick={() => setMobileProductsOpen((open) => !open)}
+                      onClick={() => setMobileProductsOpen((o) => !o)}
                       aria-expanded={mobileProductsOpen}
                       aria-label="Toggle product categories"
-                      className="inline-flex h-9 w-9 items-center justify-center text-white/75 hover:text-[#D2B87A]"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-[#475569] hover:bg-[#F7F9FC] hover:text-[#1749AD]"
                     >
                       <svg
-                        width="14"
-                        height="14"
+                        width="16"
+                        height="16"
                         viewBox="0 0 12 12"
                         fill="none"
                         aria-hidden="true"
                         className={`transition-transform duration-200 ${
-                          mobileProductsOpen ? "rotate-180 text-[#D2B87A]" : ""
+                          mobileProductsOpen ? "rotate-180 text-[#1749AD]" : ""
                         }`}
                       >
                         <path
                           d="M2.5 4.5L6 8L9.5 4.5"
                           stroke="currentColor"
-                          strokeWidth="1.4"
+                          strokeWidth="1.5"
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
@@ -370,21 +316,16 @@ export function Header({ currentPath, categories = [], products = [], onNavigate
                     </button>
                   </div>
                   {mobileProductsOpen && (
-                    <div className="mb-2 grid grid-cols-1 gap-1 pl-2 sm:grid-cols-2">
-                      {groupedCategories.map((cat) => (
+                    <div className="mb-3 grid grid-cols-1 gap-1 sm:grid-cols-2">
+                      {BROWSE_CATEGORIES.map((cat) => (
                         <a
                           key={cat.id}
-                          href={`/products?category=${encodeURIComponent(cat.id)}`}
-                          onClick={(e) =>
-                            handleLinkClick(
-                              e,
-                              `/products?category=${encodeURIComponent(cat.id)}`
-                            )
-                          }
-                          className="flex items-center gap-2.5 rounded-md px-2 py-2 text-[0.82rem] text-white/80 hover:bg-white/5 hover:text-[#D2B87A]"
+                          href={buildCategoryHref(cat)}
+                          onClick={(e) => handleNav(e, buildCategoryHref(cat))}
+                          className="flex min-h-[42px] items-center gap-2.5 rounded-lg px-2 py-2 text-[0.84rem] text-[#475569] hover:bg-[#EDF3FA] hover:text-[#1749AD]"
                         >
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#C4AA78]/15 text-[#D2B87A]">
-                            <CategoryLineIcon iconKey={cat.iconKey} />
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-[#EDF3FA] text-[#1749AD]">
+                            <CategoryIcon name={cat.iconKey} size={14} />
                           </span>
                           <span>{cat.name}</span>
                         </a>
@@ -399,22 +340,22 @@ export function Header({ currentPath, categories = [], products = [], onNavigate
               <a
                 key={item.href}
                 href={item.href}
-                aria-current={currentPath === item.href ? "page" : undefined}
-                onClick={(e) => handleLinkClick(e, item.href)}
-                className={`border-b border-white/10 px-2 py-3 text-[0.88rem] font-normal transition-colors last:border-b-0 hover:text-white ${
-                  currentPath === item.href ? "text-[#D2B87A]" : "text-white/85"
+                onClick={(e) => handleNav(e, item.href)}
+                className={`border-b border-[#E2E8F0] py-3.5 text-[0.95rem] font-medium last:border-b-0 ${
+                  currentPath === item.href ? "text-[#1749AD]" : "text-[#0B1929]"
                 }`}
               >
                 {item.label}
               </a>
             );
           })}
+
           <a
             href="/request-quote"
-            onClick={(e) => handleLinkClick(e, "/request-quote")}
-            className="my-2 inline-flex h-10 items-center justify-center rounded-full bg-[#B59843] px-5 font-sans text-[0.84rem] font-medium text-white hover:bg-[#C7AA55]"
+            onClick={(e) => handleNav(e, "/request-quote")}
+            className="btn-soft mt-4 inline-flex h-12 items-center justify-center rounded-lg bg-[#1749AD] px-5 text-[0.92rem] font-medium text-white hover:bg-[#123B8C]"
           >
-            RFQ Form
+            Request a Quote
           </a>
         </nav>
       )}

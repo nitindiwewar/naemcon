@@ -1,30 +1,29 @@
 import React from "react";
 import { getProductMedia } from "../data/media.js";
-import { getLowestPrice, formatCurrency } from "../utils/pricing.js";
-import { ArrowRightIcon } from "./Icons.jsx";
 
 export function ProductCard({
   product,
   categoryLabel,
   manufacturer,
   onNavigate,
+  showQuoteButton = true,
 }) {
   const detailPath = `/products/${encodeURIComponent(product.id)}`;
-  const primarySpec = product.keySpecs?.[0] || null;
-  const lowestPrice = getLowestPrice(product);
+  const quotePath = `/request-quote?part=${encodeURIComponent(product.id)}`;
+  const keySpecs = (product.keySpecs || []).slice(0, 2);
 
-  const go = (e) => {
+  const go = (e, path) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
-    onNavigate(detailPath);
+    onNavigate(path);
   };
 
   return (
-    <article className="group flex w-full min-w-0 flex-col overflow-hidden rounded border border-[#DCE3EC] bg-white transition-colors hover:border-[#1649B8]">
+    <article className="group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white transition-all duration-250 hover:-translate-y-0.5 hover:border-[#CBD8EA] hover:shadow-[0_12px_30px_rgba(11,25,41,0.06)]">
       <a
         href={detailPath}
-        onClick={go}
-        className="block h-[104px] w-full overflow-hidden border-b border-[#E6ECF3] bg-[#0E1826]"
+        onClick={(e) => go(e, detailPath)}
+        className="block aspect-[16/10] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#F7F9FC]"
         aria-label={`View details for ${product.name}`}
       >
         <img
@@ -32,59 +31,72 @@ export function ProductCard({
           alt={getProductMedia(product).alt}
           loading="lazy"
           decoding="async"
-          className="block h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+          className="block h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.04]"
         />
       </a>
 
-      <div className="flex flex-1 flex-col p-3">
-        <div className="mb-1 flex items-center justify-between gap-1.5">
-          <span className="truncate text-[0.66rem] text-[#5D7088]">
-            {manufacturer?.shortName || categoryLabel}
+      <div className="flex flex-1 flex-col p-4">
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <span className="truncate text-[0.72rem] font-medium text-[#64748B]">
+            {manufacturer?.name || categoryLabel}
           </span>
-          <span className="shrink-0 rounded-sm border border-[#E2E8F0] bg-[#F6F8FB] px-1 py-px text-[0.58rem] font-medium uppercase tracking-[0.04em] text-[#42546D]">
-            {product.grade}
+          <span className="shrink-0 text-[0.68rem] font-medium text-[#475569]">
+            {categoryLabel}
           </span>
         </div>
 
-        <a
-          href={detailPath}
-          onClick={go}
-          className="tabular-mono truncate text-[0.75rem] font-medium text-[#1649B8] hover:underline"
-        >
-          {product.partNumber}
-        </a>
-
-        <h3 className="m-0 mt-0.5 line-clamp-2 font-display text-[0.88rem] font-normal leading-[1.24] text-[#0F1E34]">
-          <a href={detailPath} onClick={go} className="hover:text-[#1649B8]">
+        <h3 className="m-0 text-[0.98rem] font-semibold leading-[1.35] text-[#0B1929]">
+          <a
+            href={detailPath}
+            onClick={(e) => go(e, detailPath)}
+            className="transition-colors hover:text-[#1749AD]"
+          >
             {product.name}
           </a>
         </h3>
 
-        <dl className="m-0 mb-2.5 mt-2 space-y-0.5 border-t border-[#EDF1F6] pt-2 text-[0.68rem]">
+        <a
+          href={detailPath}
+          onClick={(e) => go(e, detailPath)}
+          className="tabular-mono mt-1 truncate text-[0.76rem] font-medium text-[#1749AD] hover:underline"
+        >
+          {product.partNumber}
+        </a>
+
+        <dl className="m-0 mb-4 mt-3 space-y-1 border-t border-[#E2E8F0] pt-2.5 text-[0.74rem]">
           <div className="flex items-baseline justify-between gap-2">
-            <dt className="text-[#64748B]">Pkg</dt>
-            <dd className="tabular-mono m-0 truncate text-[#102442]">{product.package}</dd>
+            <dt className="text-[#64748B]">Package</dt>
+            <dd className="tabular-mono m-0 truncate text-[#0B1929]">{product.package}</dd>
           </div>
-          {primarySpec && (
-            <div className="flex items-baseline justify-between gap-2">
-              <dt className="truncate text-[#64748B]">{primarySpec.label}</dt>
-              <dd className="tabular-mono m-0 shrink-0 text-[#102442]">{primarySpec.value}</dd>
+          {keySpecs.map((spec) => (
+            <div key={spec.label} className="flex items-baseline justify-between gap-2">
+              <dt className="truncate text-[#64748B]">{spec.label}</dt>
+              <dd className="tabular-mono m-0 shrink-0 text-[#0B1929]">{spec.value}</dd>
             </div>
-          )}
+          ))}
         </dl>
 
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#E6ECF3] pt-2">
-          <span className="tabular-mono text-[0.72rem] text-[#42546D]">
-            {formatCurrency(lowestPrice)}+
-          </span>
+        <div
+          className={`mt-auto flex items-center gap-2 border-t border-[#E2E8F0] pt-3 ${
+            showQuoteButton ? "justify-between" : "justify-end"
+          }`}
+        >
           <a
             href={detailPath}
-            onClick={go}
-            className="inline-flex items-center gap-1 text-[0.74rem] font-medium text-[#102442] transition-colors hover:text-[#1649B8]"
+            onClick={(e) => go(e, detailPath)}
+            className="btn-soft inline-flex h-8 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F7F9FC] px-3 text-[0.76rem] font-medium text-[#0B1929] hover:border-[#1749AD] hover:text-[#1749AD]"
           >
-            <span>Details</span>
-            <ArrowRightIcon size={12} />
+            View Details
           </a>
+          {showQuoteButton && (
+            <a
+              href={quotePath}
+              onClick={(e) => go(e, quotePath)}
+              className="btn-soft inline-flex h-8 items-center justify-center rounded-lg bg-[#1749AD] px-3 text-[0.76rem] font-medium text-white hover:bg-[#123B8C]"
+            >
+              Request Quote
+            </a>
+          )}
         </div>
       </div>
     </article>

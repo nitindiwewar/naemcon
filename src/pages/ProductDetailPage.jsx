@@ -64,7 +64,7 @@ export function ProductDetailPage({
 
   if (!product) {
     return (
-      <section className="py-12">
+      <section className="py-16 pt-[124px]">
         <div className="mx-auto max-w-[680px] px-4 text-center">
           <span className="tabular-mono mb-2 inline-block text-[0.75rem] font-bold uppercase tracking-[0.14em] text-gold-text">
             Part Not Found
@@ -94,16 +94,16 @@ export function ProductDetailPage({
   const shareUrl = `${window.location.origin}/products/${encodeURIComponent(product.id)}`;
 
   return (
-    <div className="bg-white">
+    <div className="bg-white pt-[68px]">
       {/* Breadcrumb bar */}
-      <div className="no-print border-b border-white/10 bg-navy-deep text-[#adc3dc]">
-        <div className="mx-auto max-w-[1280px] px-4 py-3 sm:px-6 lg:px-8">
+      <div className="no-print border-b border-[#E2E8F0] bg-[#F7F9FC] text-[#64748B]">
+        <div className="mx-auto max-w-[1360px] px-4 py-3 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[0.78rem]">
-            <a href="/" onClick={(e) => go(e, "/")} className="hover:text-white hover:underline">
+            <a href="/" onClick={(e) => go(e, "/")} className="hover:text-[#1749AD] hover:underline">
               Home
             </a>
             <span aria-hidden="true">/</span>
-            <a href="/products" onClick={(e) => go(e, "/products")} className="hover:text-white hover:underline">
+            <a href="/products" onClick={(e) => go(e, "/products")} className="hover:text-[#1749AD] hover:underline">
               Products
             </a>
             {category && (
@@ -112,14 +112,14 @@ export function ProductDetailPage({
                 <a
                   href={`/products?category=${encodeURIComponent(category.id)}`}
                   onClick={(e) => go(e, `/products?category=${encodeURIComponent(category.id)}`)}
-                  className="hover:text-white hover:underline"
+                  className="hover:text-[#1749AD] hover:underline"
                 >
                   {category.shortName}
                 </a>
               </>
             )}
             <span aria-hidden="true">/</span>
-            <span className="tabular-mono font-semibold text-gold-dark" aria-current="page">
+            <span className="tabular-mono font-medium text-[#0B1929]" aria-current="page">
               {product.partNumber}
             </span>
           </nav>
@@ -201,7 +201,7 @@ export function ProductDetailPage({
               <a
                 href={`/request-quote?part=${encodeURIComponent(product.id)}`}
                 onClick={(e) => go(e, `/request-quote?part=${encodeURIComponent(product.id)}`)}
-                className="btn-soft group inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-gold-dark px-5 py-2.5 text-[0.84rem] font-semibold text-navy-deep hover:bg-gold-soft"
+                className="btn-soft group inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#1749AD] px-5 py-2.5 text-[0.84rem] font-medium text-white hover:bg-[#123B8C]"
               >
                 <span>Request Quote</span>
                 <ArrowRightIcon size={14} className="arrow-nudge" />
@@ -562,7 +562,7 @@ export function ProductDetailPage({
               className="block max-h-[82vh] w-full object-contain"
             />
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-5 py-3 text-[0.78rem] text-[#c7d9ee]">
-              <span className="tabular-mono font-semibold text-gold-dark">{product.partNumber}</span>
+              <span className="tabular-mono font-semibold text-[#93C5FD]">{product.partNumber}</span>
               <span>Representative category photography · {product.package}</span>
             </div>
           </div>
