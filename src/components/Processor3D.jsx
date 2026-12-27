@@ -2,6 +2,11 @@ import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
+const smoothstep = (edge0, edge1, x) => {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+};
+
 function roundedRectShape(w, h, r) {
   const s = new THREE.Shape();
   const x = -w / 2;
@@ -18,7 +23,7 @@ function roundedRectShape(w, h, r) {
   return s;
 }
 
-/** Authentic stepped IHS lower flange with subtle side retention ears */
+/** Authentic stepped IHS lower flange with subtle side retention wings */
 function createIhsFlangeShape(w, h, r) {
   const s = new THREE.Shape();
   const hw = w / 2;
@@ -29,7 +34,6 @@ function createIhsFlangeShape(w, h, r) {
   s.moveTo(-hw + r, -hh);
   s.lineTo(hw - r, -hh);
   s.quadraticCurveTo(hw, -hh, hw, -hh + r);
-  // Right retention wing
   s.lineTo(hw, -tabW);
   s.lineTo(hw + tabOut, -tabW + 0.05);
   s.lineTo(hw + tabOut, tabW - 0.05);
@@ -38,7 +42,6 @@ function createIhsFlangeShape(w, h, r) {
   s.quadraticCurveTo(hw, hh, hw - r, hh);
   s.lineTo(-hw + r, hh);
   s.quadraticCurveTo(-hw, hh, -hw, hh - r);
-  // Left retention wing
   s.lineTo(-hw, tabW);
   s.lineTo(-hw - tabOut, tabW - 0.05);
   s.lineTo(-hw - tabOut, -tabW + 0.05);
@@ -62,50 +65,47 @@ function createExtrudedGeometry(shape, depth, bevel = 0.028) {
   return geo;
 }
 
-/** High-res photorealistic brushed nickel-plated copper IHS lid with real bump + roughness */
-function makeNickelIhsTextures() {
-  const size = 2048;
-  const colorCanvas = document.createElement("canvas");
-  colorCanvas.width = size;
-  colorCanvas.height = size;
+/** Deterministic PRNG so brushed metal & fallback die look identical across frames */
+function createRng(seedInit = 1337) {
+  let seed = seedInit;
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+}
+
+/** Paint laser-etched brushed nickel-plated copper IHS lid canvases */
+function paintIhsCanvases(colorCanvas, roughCanvas, bumpCanvas) {
+  const size = colorCanvas.width;
   const ctx = colorCanvas.getContext("2d");
-
-  const roughCanvas = document.createElement("canvas");
-  roughCanvas.width = size;
-  roughCanvas.height = size;
   const rctx = roughCanvas.getContext("2d");
-
-  const bumpCanvas = document.createElement("canvas");
-  bumpCanvas.width = size;
-  bumpCanvas.height = size;
   const bctx = bumpCanvas.getContext("2d");
+  const rand = createRng(4207);
 
-  // Realistic subtle warm-cool nickel metallic tone
   const baseGrad = ctx.createLinearGradient(0, 0, size, size);
-  baseGrad.addColorStop(0, "#E7ECF2");
+  baseGrad.addColorStop(0, "#E8EDF3");
   baseGrad.addColorStop(0.32, "#D2D9E2");
-  baseGrad.addColorStop(0.55, "#C5CDD7");
-  baseGrad.addColorStop(0.82, "#D7DEE7");
-  baseGrad.addColorStop(1, "#ECEFF3");
+  baseGrad.addColorStop(0.55, "#C3CCD7");
+  baseGrad.addColorStop(0.82, "#D6DDE6");
+  baseGrad.addColorStop(1, "#EDF0F4");
   ctx.fillStyle = baseGrad;
   ctx.fillRect(0, 0, size, size);
 
-  rctx.fillStyle = "#484848"; // crisp metallic roughness ~0.28
+  rctx.fillStyle = "#484848";
   rctx.fillRect(0, 0, size, size);
   bctx.fillStyle = "#808080";
   bctx.fillRect(0, 0, size, size);
 
-  // Fine anisotropic CNC brushed grain + micro-variation
   for (let y = 0; y < size; y += 2) {
-    const streak = Math.random();
-    const alpha = 0.015 + streak * 0.05;
+    const streak = rand();
+    const alpha = 0.015 + streak * 0.048;
     ctx.fillStyle =
       streak > 0.5
         ? `rgba(255,255,255,${alpha})`
-        : `rgba(55,65,81,${alpha * 0.72})`;
+        : `rgba(55,65,81,${alpha * 0.7})`;
     ctx.fillRect(0, y, size, 1.5);
 
-    const rv = Math.floor(58 + streak * 36);
+    const rv = Math.floor(58 + streak * 34);
     rctx.fillStyle = `rgb(${rv},${rv},${rv})`;
     rctx.fillRect(0, y, size, 1.5);
 
@@ -114,32 +114,35 @@ function makeNickelIhsTextures() {
     bctx.fillRect(0, y, size, 1.5);
   }
 
-  // Subtle radial machining sheen inside the bevel
-  const radial = ctx.createRadialGradient(size * 0.36, size * 0.3, 80, size * 0.5, size * 0.5, size * 0.72);
+  const radial = ctx.createRadialGradient(
+    size * 0.36,
+    size * 0.3,
+    80,
+    size * 0.5,
+    size * 0.5,
+    size * 0.72
+  );
   radial.addColorStop(0, "rgba(255,255,255,0.22)");
   radial.addColorStop(0.6, "rgba(255,255,255,0)");
-  radial.addColorStop(1, "rgba(30,41,59,0.14)");
+  radial.addColorStop(1, "rgba(30,41,59,0.13)");
   ctx.fillStyle = radial;
   ctx.fillRect(0, 0, size, size);
 
-  // Crisp subtle recessed perimeter border line
   ctx.strokeStyle = "rgba(100,116,139,0.24)";
   ctx.lineWidth = 4;
   ctx.strokeRect(72, 72, size - 144, size - 144);
 
-  // Authentic laser-etched matte slate NAEMCON branding (recessed into bump + matte rough)
   const drawMark = (targetCtx, mainFill, subFill) => {
     targetCtx.textAlign = "center";
     targetCtx.textBaseline = "middle";
     targetCtx.fillStyle = mainFill;
-    targetCtx.font = "600 184px Inter, 'Helvetica Neue', Arial, sans-serif";
+    targetCtx.font = "600 184px Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
     targetCtx.fillText("NAEMCON", size / 2, size / 2 - 44);
 
     targetCtx.fillStyle = subFill;
-    targetCtx.font = "500 56px 'IBM Plex Mono', Consolas, monospace";
+    targetCtx.font = "500 56px 'IBM Plex Mono', Consolas, ui-monospace, monospace";
     targetCtx.fillText("SEMICONDUCTORS", size / 2, size / 2 + 102);
 
-    // Subtle corner alignment micro-tick
     targetCtx.fillStyle = subFill;
     targetCtx.beginPath();
     targetCtx.moveTo(118, 118);
@@ -150,8 +153,23 @@ function makeNickelIhsTextures() {
   };
 
   drawMark(ctx, "rgba(42, 54, 70, 0.88)", "rgba(66, 80, 98, 0.76)");
-  drawMark(rctx, "#CBCBCB", "#B8B8B8"); // matte laser-etched finish
-  drawMark(bctx, "#4A4A4A", "#585858"); // recessed micro-depth
+  drawMark(rctx, "#CBCBCB", "#B8B8B8");
+  drawMark(bctx, "#4A4A4A", "#585858");
+}
+
+function makeNickelIhsTextures() {
+  const size = 2048;
+  const colorCanvas = document.createElement("canvas");
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const roughCanvas = document.createElement("canvas");
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const bumpCanvas = document.createElement("canvas");
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+
+  paintIhsCanvases(colorCanvas, roughCanvas, bumpCanvas);
 
   const colorMap = new THREE.CanvasTexture(colorCanvas);
   colorMap.colorSpace = THREE.SRGBColorSpace;
@@ -163,7 +181,120 @@ function makeNickelIhsTextures() {
   const bumpMap = new THREE.CanvasTexture(bumpCanvas);
   bumpMap.anisotropy = 8;
 
-  return { colorMap, roughMap, bumpMap };
+  const refresh = () => {
+    paintIhsCanvases(colorCanvas, roughCanvas, bumpCanvas);
+    colorMap.needsUpdate = true;
+    roughMap.needsUpdate = true;
+    bumpMap.needsUpdate = true;
+  };
+
+  return { colorMap, roughMap, bumpMap, refresh };
+}
+
+/** Realistic metallic-graphite Thermal Interface Material (TIM) pad texture */
+function makeTimTexture() {
+  const size = 512;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+  const rand = createRng(9123);
+
+  const g = ctx.createLinearGradient(0, 0, size, size);
+  g.addColorStop(0, "#B8C4D4");
+  g.addColorStop(0.5, "#8E9DB0");
+  g.addColorStop(1, "#A8B6C8");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+
+  // Micro-honeycomb thermal matrix impression
+  for (let i = 0; i < 650; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const r = 1 + rand() * 3.5;
+    ctx.fillStyle =
+      rand() > 0.5 ? "rgba(255,255,255,0.14)" : "rgba(30,41,59,0.14)";
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Subtle recessed metallic border
+  ctx.strokeStyle = "rgba(255,255,255,0.45)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(18, 18, size - 36, size - 36);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/** Immediate crisp procedural silicon die fallback so frame 1 is never blank */
+function makeFallbackDieTexture() {
+  const size = 512;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+
+  const bg = ctx.createLinearGradient(0, 0, size, size);
+  bg.addColorStop(0, "#1C2A3B");
+  bg.addColorStop(0.5, "#28394E");
+  bg.addColorStop(1, "#121D2B");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, size, size);
+
+  // Die floorplan blocks
+  ctx.fillStyle = "#3A4E66";
+  ctx.fillRect(36, 36, 200, 190);
+  ctx.fillRect(256, 36, 220, 190);
+  ctx.fillStyle = "#2E4054";
+  ctx.fillRect(36, 246, 280, 190);
+  ctx.fillStyle = "#485E78";
+  ctx.fillRect(336, 246, 140, 190);
+
+  // Fine gold bond-pad ring
+  ctx.strokeStyle = "rgba(218,180,88,0.85)";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(14, 14, size - 28, size - 28);
+  ctx.fillStyle = "#DAB458";
+  for (let i = 34; i < size - 34; i += 20) {
+    ctx.fillRect(i, 6, 8, 8);
+    ctx.fillRect(i, size - 14, 8, 8);
+    ctx.fillRect(6, i, 8, 8);
+    ctx.fillRect(size - 14, i, 8, 8);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/** Immediate procedural BGA underside fallback */
+function makeFallbackBgaUndersideTexture() {
+  const size = 512;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+
+  ctx.fillStyle = "#0B2432";
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "#C9A858";
+  const step = 32;
+  for (let y = 32; y < size - 16; y += step) {
+    for (let x = 32; x < size - 16; x += step) {
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 /** Realistic dark teal-green ABF fiberglass PCB substrate with copper traces & gold pads */
@@ -175,14 +306,13 @@ function makePcbTextures() {
   const ctx = c.getContext("2d");
 
   const grad = ctx.createLinearGradient(0, 0, size, size);
-  grad.addColorStop(0, "#154355");
-  grad.addColorStop(0.5, "#0D2F3E");
-  grad.addColorStop(1, "#081F2A");
+  grad.addColorStop(0, "#164659");
+  grad.addColorStop(0.5, "#0E3141");
+  grad.addColorStop(1, "#081F2B");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
-  // Fine fiberglass diagonal weave
-  ctx.strokeStyle = "rgba(180,220,240,0.04)";
+  ctx.strokeStyle = "rgba(180,220,240,0.045)";
   ctx.lineWidth = 1;
   for (let i = 0; i < size; i += 6) {
     ctx.beginPath();
@@ -195,8 +325,7 @@ function makePcbTextures() {
     ctx.stroke();
   }
 
-  // Dense copper fan-out differential routing lines
-  ctx.strokeStyle = "rgba(86, 152, 178, 0.36)";
+  ctx.strokeStyle = "rgba(86, 152, 178, 0.42)";
   ctx.lineWidth = 1.6;
   for (let i = 0; i < 28; i++) {
     const p = 110 + i * 29;
@@ -225,7 +354,6 @@ function makePcbTextures() {
     ctx.stroke();
   }
 
-  // Gold edge contact pad double-rows
   ctx.fillStyle = "#D6B668";
   for (let row = 0; row < 2; row++) {
     const off = 28 + row * 19;
@@ -238,14 +366,12 @@ function makePcbTextures() {
     }
   }
 
-  // Dark matte underfill cavity directly around the silicon die
   ctx.fillStyle = "#06151E";
   ctx.fillRect(216, 216, size - 432, size - 432);
-  ctx.strokeStyle = "rgba(214, 182, 104, 0.5)";
+  ctx.strokeStyle = "rgba(214, 182, 104, 0.55)";
   ctx.lineWidth = 3;
   ctx.strokeRect(216, 216, size - 432, size - 432);
 
-  // Pin-1 gold corner marker triangle
   ctx.fillStyle = "#E5C97E";
   ctx.beginPath();
   ctx.arc(54, 54, 14, 0, Math.PI * 2);
@@ -255,19 +381,16 @@ function makePcbTextures() {
   colorMap.colorSpace = THREE.SRGBColorSpace;
   colorMap.anisotropy = 8;
 
-  // Layered copper/FR4 fiberglass side strata texture for PCB thickness walls
   const edgeC = document.createElement("canvas");
   edgeC.width = 256;
   edgeC.height = 64;
   const ectx = edgeC.getContext("2d");
   ectx.fillStyle = "#163542";
   ectx.fillRect(0, 0, 256, 64);
-  const strata = [8, 18, 28, 38, 48, 56];
-  strata.forEach((sy, idx) => {
+  [8, 18, 28, 38, 48, 56].forEach((sy, idx) => {
     ectx.fillStyle = idx % 2 === 0 ? "#9C844A" : "#0D242E";
     ectx.fillRect(0, sy, 256, idx % 2 === 0 ? 3 : 4);
   });
-  // Gold edge castellations/vias
   ectx.fillStyle = "#C7A65B";
   for (let x = 8; x < 256; x += 12) {
     ectx.fillRect(x, 6, 4, 52);
@@ -280,24 +403,29 @@ function makePcbTextures() {
   return { colorMap, edgeMap };
 }
 
-/** Soft realistic studio contact shadow texture */
 function makeSoftShadowTexture() {
   const size = 512;
   const c = document.createElement("canvas");
   c.width = size;
   c.height = size;
   const ctx = c.getContext("2d");
-  const g = ctx.createRadialGradient(size / 2, size / 2, 20, size / 2, size / 2, size * 0.48);
-  g.addColorStop(0, "rgba(11, 25, 41, 0.34)");
-  g.addColorStop(0.45, "rgba(11, 25, 41, 0.16)");
-  g.addColorStop(0.75, "rgba(11, 25, 41, 0.05)");
+  const g = ctx.createRadialGradient(
+    size / 2,
+    size / 2,
+    24,
+    size / 2,
+    size / 2,
+    size * 0.48
+  );
+  g.addColorStop(0, "rgba(11, 25, 41, 0.32)");
+  g.addColorStop(0.45, "rgba(11, 25, 41, 0.14)");
+  g.addColorStop(0.75, "rgba(11, 25, 41, 0.04)");
   g.addColorStop(1, "rgba(11, 25, 41, 0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
   return new THREE.CanvasTexture(c);
 }
 
-/** Fine copper-gold RDL interposer texture */
 function makeRdlTexture() {
   const size = 512;
   const c = document.createElement("canvas");
@@ -306,7 +434,6 @@ function makeRdlTexture() {
   const ctx = c.getContext("2d");
   ctx.fillStyle = "#172738";
   ctx.fillRect(0, 0, size, size);
-
   ctx.strokeStyle = "rgba(214, 182, 104, 0.72)";
   ctx.lineWidth = 1.5;
   for (let i = 0; i < 24; i++) {
@@ -331,8 +458,24 @@ function makeRdlTexture() {
   return tex;
 }
 
-export function Processor3D({ progressRef, pointerRef }) {
+export function Processor3D({
+  progressRef,
+  pointerRef,
+  staticProgress = null,
+  onFrameUpdate,
+  onContextError,
+}) {
   const mountRef = useRef(null);
+  const onFrameRef = useRef(onFrameUpdate);
+  const onErrorRef = useRef(onContextError);
+
+  useEffect(() => {
+    onFrameRef.current = onFrameUpdate;
+  }, [onFrameUpdate]);
+
+  useEffect(() => {
+    onErrorRef.current = onContextError;
+  }, [onContextError]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -346,8 +489,11 @@ export function Processor3D({ progressRef, pointerRef }) {
         powerPreference: "high-performance",
       });
     } catch {
+      onErrorRef.current?.();
       return undefined;
     }
+
+    let disposed = false;
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -355,6 +501,9 @@ export function Processor3D({ progressRef, pointerRef }) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -365,19 +514,16 @@ export function Processor3D({ progressRef, pointerRef }) {
     scene.environmentIntensity = 1.25;
 
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 45);
-    camera.position.set(0, 2.95, 7.1);
-    camera.lookAt(0, 0.85, 0);
 
-    // High-contrast studio lighting for realistic metal & silicon reflections
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xc8d3e0, 0.65));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xc8d3e0, 0.72));
 
-    const key = new THREE.DirectionalLight(0xfffcf5, 2.6);
+    const key = new THREE.DirectionalLight(0xfffcf5, 2.5);
     key.position.set(-4.8, 8.5, 4.6);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.camera.near = 2;
     key.shadow.camera.far = 22;
-    const d = 4.6;
+    const d = 4.8;
     key.shadow.camera.left = -d;
     key.shadow.camera.right = d;
     key.shadow.camera.top = d;
@@ -385,26 +531,31 @@ export function Processor3D({ progressRef, pointerRef }) {
     key.shadow.bias = -0.0004;
     scene.add(key);
 
-    const rim = new THREE.DirectionalLight(0xd9e8ff, 1.35);
+    const rim = new THREE.DirectionalLight(0xd9e8ff, 1.3);
     rim.position.set(5.4, 4.2, -4.4);
     scene.add(rim);
 
-    const bounce = new THREE.DirectionalLight(0xf1f5f9, 0.55);
+    const bounce = new THREE.DirectionalLight(0xf1f5f9, 0.58);
     bounce.position.set(0, -3, 5);
     scene.add(bounce);
 
-    // Load real macro semiconductor photographs for authentic silicon die & BGA underside
-    const loader = new THREE.TextureLoader();
-    const realDieTex = loader.load("/images/hero-die.jpg");
-    realDieTex.colorSpace = THREE.SRGBColorSpace;
-    realDieTex.anisotropy = 8;
-
-    const realBgaTex = loader.load("/images/package-bga.jpg");
-    realBgaTex.colorSpace = THREE.SRGBColorSpace;
-    realBgaTex.anisotropy = 4;
-
-    // Soft studio contact shadow plane directly beneath the processor
+    // Build synchronous procedural textures first — zero blank/pop-in frame on mount
+    const {
+      colorMap: lidColor,
+      roughMap: lidRough,
+      bumpMap: lidBump,
+      refresh: refreshIhs,
+    } = makeNickelIhsTextures();
+    const timTex = makeTimTexture();
+    const fallbackDieTex = makeFallbackDieTexture();
+    const fallbackBgaTex = makeFallbackBgaUndersideTexture();
+    const { colorMap: pcbColor, edgeMap: pcbEdge } = makePcbTextures();
+    const rdlTex = makeRdlTexture();
     const shadowTex = makeSoftShadowTexture();
+
+    const loadedTextures = [];
+
+    // Grounded soft studio contact shadow plane directly beneath the assembled package
     const shadowPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(7.2, 7.2),
       new THREE.MeshBasicMaterial({
@@ -414,24 +565,18 @@ export function Processor3D({ progressRef, pointerRef }) {
       })
     );
     shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.y = -0.78;
+    shadowPlane.position.y = -0.44;
     scene.add(shadowPlane);
 
     const root = new THREE.Group();
     root.rotation.y = Math.PI / 4;
     scene.add(root);
 
-    // Procedural PBR textures
-    const { colorMap: lidColor, roughMap: lidRough, bumpMap: lidBump } =
-      makeNickelIhsTextures();
-    const { colorMap: pcbColor, edgeMap: pcbEdge } = makePcbTextures();
-    const rdlTex = makeRdlTexture();
-
-    // Physically plausible materials
+    // Physically based materials
     const nickelMat = new THREE.MeshStandardMaterial({
-      color: 0xd0d7e1,
+      color: 0xd2d9e2,
       metalness: 0.94,
-      roughness: 0.24,
+      roughness: 0.23,
     });
     const lidFaceMat = new THREE.MeshStandardMaterial({
       map: lidColor,
@@ -446,6 +591,16 @@ export function Processor3D({ progressRef, pointerRef }) {
       metalness: 0.05,
       roughness: 0.85,
     });
+    const timMat = new THREE.MeshStandardMaterial({
+      map: timTex,
+      metalness: 0.78,
+      roughness: 0.34,
+    });
+    const timEdgeMat = new THREE.MeshStandardMaterial({
+      color: 0x8a99ad,
+      metalness: 0.72,
+      roughness: 0.38,
+    });
     const pcbSideMat = new THREE.MeshStandardMaterial({
       map: pcbEdge,
       metalness: 0.55,
@@ -457,14 +612,14 @@ export function Processor3D({ progressRef, pointerRef }) {
       roughness: 0.38,
     });
     const bgaBottomMat = new THREE.MeshStandardMaterial({
-      map: realBgaTex,
+      map: fallbackBgaTex,
       metalness: 0.72,
       roughness: 0.3,
     });
     const realDieMat = new THREE.MeshStandardMaterial({
-      map: realDieTex,
-      metalness: 0.88,
-      roughness: 0.14,
+      map: fallbackDieTex,
+      metalness: 0.86,
+      roughness: 0.16,
     });
     const siliconEdgeMat = new THREE.MeshStandardMaterial({
       color: 0x1e293b,
@@ -492,7 +647,7 @@ export function Processor3D({ progressRef, pointerRef }) {
       roughness: 0.22,
     });
 
-    // 1. Gold BGA Solder Ball Grid (14 x 14 = 196 real metallic spheres)
+    // 1. Gold BGA Solder Ball Interconnect Array (14 × 14 = 196 spheres)
     const bgaGroup = new THREE.Group();
     const ballGeo = new THREE.SphereGeometry(0.056, 12, 10);
     const gridN = 14;
@@ -513,7 +668,7 @@ export function Processor3D({ progressRef, pointerRef }) {
     bgaGroup.add(bgaInst);
     root.add(bgaGroup);
 
-    // 2. Multi-Layer ABF PCB Substrate + Real 3D MLCC Capacitors
+    // 2. Multi-Layer ABF Package Substrate + Integrated RDL & MLCC Capacitors
     const subGroup = new THREE.Group();
     const subGeo = createExtrudedGeometry(
       roundedRectShape(3.58, 3.58, 0.1),
@@ -542,7 +697,18 @@ export function Processor3D({ progressRef, pointerRef }) {
     subBot.position.y = -0.077;
     subGroup.add(subBot);
 
-    // Real 3D SMD MLCC decoupling capacitors along all 4 PCB margins (ceramic body + silver end-caps)
+    // Integrated copper RDL interposer seated flush in the substrate die cavity
+    const rdlGeo = createExtrudedGeometry(
+      roundedRectShape(2.24, 2.24, 0.05),
+      0.024,
+      0.008
+    );
+    const rdlMesh = new THREE.Mesh(rdlGeo, rdlMat);
+    rdlMesh.position.y = 0.089;
+    rdlMesh.receiveShadow = true;
+    subGroup.add(rdlMesh);
+
+    // SMD MLCC decoupling capacitors along all 4 substrate margins
     const capPositions = [];
     for (let i = 0; i < 10; i++) {
       const t = -1.15 + i * 0.255;
@@ -575,20 +741,7 @@ export function Processor3D({ progressRef, pointerRef }) {
     subGroup.add(termInst);
     root.add(subGroup);
 
-    // 3. Copper RDL Interposer
-    const rdlGroup = new THREE.Group();
-    const rdlGeo = createExtrudedGeometry(
-      roundedRectShape(2.26, 2.26, 0.06),
-      0.036,
-      0.012
-    );
-    const rdlMesh = new THREE.Mesh(rdlGeo, rdlMat);
-    rdlMesh.castShadow = true;
-    rdlMesh.receiveShadow = true;
-    rdlGroup.add(rdlMesh);
-    root.add(rdlGroup);
-
-    // 4. Bare Silicon Die (textured with REAL macro silicon die photograph!)
+    // 3. Bare Silicon Die
     const dieGroup = new THREE.Group();
     const dieGeo = createExtrudedGeometry(
       roundedRectShape(1.94, 1.94, 0.04),
@@ -609,10 +762,29 @@ export function Processor3D({ progressRef, pointerRef }) {
     dieGroup.add(dieTop);
     root.add(dieGroup);
 
-    // 5. Authentic Machined Brushed Nickel-Plated Copper IHS Lid (epoxy seal + flange wings + crown)
-    const lidGroup = new THREE.Group();
+    // 4. Thermal Interface Material (TIM) Layer
+    const timGroup = new THREE.Group();
+    const timGeo = createExtrudedGeometry(
+      roundedRectShape(1.82, 1.82, 0.06),
+      0.022,
+      0.008
+    );
+    const timBody = new THREE.Mesh(timGeo, timEdgeMat);
+    timBody.castShadow = true;
+    timBody.receiveShadow = true;
+    timGroup.add(timBody);
 
-    // Matte black thermal silicone adhesive gasket seated under the flange
+    const timTop = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.76, 1.76),
+      timMat
+    );
+    timTop.rotation.x = -Math.PI / 2;
+    timTop.position.y = 0.021;
+    timGroup.add(timTop);
+    root.add(timGroup);
+
+    // 5. Machined Brushed Nickel-Plated Copper Integrated Heat Spreader (IHS)
+    const lidGroup = new THREE.Group();
     const gasketGeo = createExtrudedGeometry(
       createIhsFlangeShape(2.9, 2.9, 0.14),
       0.024,
@@ -622,7 +794,6 @@ export function Processor3D({ progressRef, pointerRef }) {
     gasket.position.y = -0.042;
     lidGroup.add(gasket);
 
-    // Machined lower flange with retention wings
     const flangeGeo = createExtrudedGeometry(
       createIhsFlangeShape(2.88, 2.88, 0.16),
       0.065,
@@ -633,7 +804,6 @@ export function Processor3D({ progressRef, pointerRef }) {
     flange.receiveShadow = true;
     lidGroup.add(flange);
 
-    // Raised brushed-metal crown
     const capGeo = createExtrudedGeometry(
       roundedRectShape(2.44, 2.44, 0.14),
       0.115,
@@ -645,7 +815,6 @@ export function Processor3D({ progressRef, pointerRef }) {
     cap.receiveShadow = true;
     lidGroup.add(cap);
 
-    // Laser-etched anisotropic brushed top surface
     const lidFace = new THREE.Mesh(
       new THREE.PlaneGeometry(2.38, 2.38),
       lidFaceMat
@@ -655,20 +824,142 @@ export function Processor3D({ progressRef, pointerRef }) {
     lidGroup.add(lidFace);
     root.add(lidGroup);
 
+    // True left/right diamond corner anchors at ~45°–54° Y rotation so leader lines
+    // extend cleanly outward without ever crossing the semiconductor body
+    const anchors = {
+      ihs: new THREE.Vector3(-1.38, 0.08, -1.38), // left side corner of IHS flange
+      tim: new THREE.Vector3(0.87, 0.01, 0.87), // right side corner of TIM pad
+      die: new THREE.Vector3(-0.93, 0.03, -0.93), // left side corner of Silicon Die
+      substrate: new THREE.Vector3(1.74, 0.01, 1.74), // right side corner of ABF Substrate
+      bga: new THREE.Vector3(-1.55, 0, -1.55), // left outer corner of BGA Ball Array
+    };
+    const worldVec = new THREE.Vector3();
+
+    const applySceneState = (p, mx, my, timeSec) => {
+      const w = container.clientWidth || 1;
+      const h = container.clientHeight || 1;
+      const isNarrow = w < 768;
+
+      // Staged progression (pure deterministic function of p — forward & reverse seamless)
+      const transition = smoothstep(0.06, 0.34, p);
+      const explode = smoothstep(0.24, 0.68, p);
+
+      const floatY = Math.sin(timeSec * 1.0) * 0.015 * (1 - transition * 0.8);
+      const baseScale = isNarrow ? Math.min(0.84, Math.max(0.58, w / 520)) : 1.0;
+      const activeScale = baseScale * (1 - explode * (isNarrow ? 0.1 : 0.07));
+      root.scale.setScalar(activeScale);
+
+      // Keep chip grounded and centered cleanly below headline in Stage 1,
+      // then smoothly rise into center frame during Stage 2–4
+      root.position.y = -0.18 - transition * 0.02 + explode * 0.12 + floatY;
+      root.rotation.y = Math.PI / 4 + transition * 0.08 + explode * 0.08 + mx * 0.09;
+      root.rotation.x = my * 0.04;
+
+      // Physical Y-axis layer separation (preserves alignment & perspective)
+      bgaGroup.position.y = -0.13 - explode * 0.68;
+      subGroup.position.y = -0.005 - explode * 0.24;
+      dieGroup.position.y = 0.072 + explode * 0.26;
+      timGroup.position.y = 0.108 + explode * 0.72;
+      lidGroup.position.y = 0.128 + explode * 1.2;
+
+      // Contact shadow responds naturally to assembly height
+      shadowPlane.position.y = -0.32 - explode * 0.74;
+      const shadowScale = 1 + explode * 0.12;
+      shadowPlane.scale.set(shadowScale, shadowScale, 1);
+      shadowPlane.material.opacity = 1 - explode * 0.32;
+
+      // Camera frames the closed processor below the headline at p=0,
+      // then eases smoothly back to showcase the full exploded vertical stack & side callouts
+      const isMedium = !isNarrow && w < 1200;
+      const camY = (isNarrow ? 3.25 : 2.9) - transition * 0.32 - explode * 0.36;
+      const camZ =
+        (isNarrow ? 8.3 : 7.05) +
+        transition * 0.55 +
+        explode * (isNarrow ? 2.85 : isMedium ? 3.6 : 2.6);
+      const lookY = (isNarrow ? 0.72 : 0.88) - transition * 0.56 - explode * (isNarrow ? 0.2 : 0.02);
+
+      camera.position.set(mx * 0.24, camY, camZ);
+      camera.lookAt(0, lookY, 0);
+      camera.updateMatrixWorld();
+
+      renderer.render(scene, camera);
+
+      if (onFrameRef.current) {
+        const groupMap = {
+          ihs: lidGroup,
+          tim: timGroup,
+          die: dieGroup,
+          substrate: subGroup,
+          bga: bgaGroup,
+        };
+        const points = {};
+        Object.entries(groupMap).forEach(([key, group]) => {
+          group.updateWorldMatrix(true, false);
+          worldVec.copy(anchors[key]).applyMatrix4(group.matrixWorld);
+          worldVec.project(camera);
+          points[key] = {
+            x: (worldVec.x * 0.5 + 0.5) * w,
+            y: (-worldVec.y * 0.5 + 0.5) * h,
+          };
+        });
+        onFrameRef.current(p, explode, points, w, h);
+      }
+    };
+
     const resize = () => {
       const w = container.clientWidth || 1;
       const h = container.clientHeight || 1;
       renderer.setSize(w, h, false);
-      renderer.domElement.style.width = "100%";
-      renderer.domElement.style.height = "100%";
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      const targetP = staticProgress !== null ? staticProgress : (progressRef?.current ?? 0);
+      applySceneState(targetP, 0, 0, 0);
     };
     resize();
+
+    // Seamlessly upgrade die & BGA textures once decoded from public/images
+    const loader = new THREE.TextureLoader();
+    const upgradeTexture = (url, material, anisotropy) => {
+      loader.load(
+        url,
+        (tex) => {
+          if (disposed) {
+            tex.dispose();
+            return;
+          }
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = anisotropy;
+          material.map = tex;
+          material.needsUpdate = true;
+          loadedTextures.push(tex);
+          if (staticProgress !== null) {
+            applySceneState(staticProgress, 0, 0, 0);
+          }
+        },
+        undefined,
+        () => {
+          // Keep clean procedural fallback on error
+        }
+      );
+    };
+    upgradeTexture("/images/hero-die.jpg", realDieMat, 8);
+    upgradeTexture("/images/package-bga.jpg", bgaBottomMat, 4);
+
+    // Refresh laser-etched IHS text cleanly once webfonts finish loading
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (disposed) return;
+        refreshIhs();
+        if (staticProgress !== null) {
+          applySceneState(staticProgress, 0, 0, 0);
+        }
+      });
+    }
 
     const ro = new ResizeObserver(resize);
     ro.observe(container);
 
+    let rafId = 0;
     let isVisible = true;
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -678,54 +969,33 @@ export function Processor3D({ progressRef, pointerRef }) {
     );
     io.observe(container);
 
-    let rafId = 0;
-    let smoothP = 0;
-    let smoothMx = 0;
-    let smoothMy = 0;
-    const clock = new THREE.Clock();
+    if (staticProgress === null) {
+      let smoothP = progressRef?.current ?? 0;
+      let smoothMx = 0;
+      let smoothMy = 0;
+      const clock = new THREE.Clock();
 
-    const animate = () => {
+      const animate = () => {
+        if (disposed) return;
+        rafId = window.requestAnimationFrame(animate);
+        if (!isVisible) return;
+
+        const t = clock.getElapsedTime();
+        const targetP = progressRef?.current ?? 0;
+        const ptr = pointerRef?.current ?? { x: 0, y: 0 };
+
+        const dp = targetP - smoothP;
+        smoothP = Math.abs(dp) < 0.0004 ? targetP : smoothP + dp * 0.14;
+        smoothMx += (ptr.x - smoothMx) * 0.08;
+        smoothMy += (ptr.y - smoothMy) * 0.08;
+
+        applySceneState(smoothP, smoothMx, smoothMy, t);
+      };
       rafId = window.requestAnimationFrame(animate);
-      if (!isVisible) return;
-
-      const t = clock.getElapsedTime();
-      const targetP = progressRef?.current ?? 0;
-      const ptr = pointerRef?.current ?? { x: 0, y: 0 };
-
-      smoothP += (targetP - smoothP) * 0.088;
-      smoothMx += (ptr.x - smoothMx) * 0.065;
-      smoothMy += (ptr.y - smoothMy) * 0.065;
-
-      const floatY = Math.sin(t * 1.05) * 0.018 * (1 - smoothP * 0.6);
-      root.position.y = -0.22 + smoothP * 0.24 + floatY;
-      root.rotation.y = Math.PI / 4 + smoothP * 0.2 + smoothMx * 0.13;
-      root.rotation.x = smoothMy * 0.055;
-
-      // Vertical de-lidding separation curve
-      bgaGroup.position.y = -0.11 - smoothP * 0.36;
-      subGroup.position.y = -smoothP * 0.04;
-      rdlGroup.position.y = 0.05 + smoothP * 0.32;
-      dieGroup.position.y = 0.075 + smoothP * 0.72;
-      lidGroup.position.y = 0.12 + smoothP * 1.48;
-
-      // Soft studio contact shadow responds realistically to height
-      const shadowScale = 1 + smoothP * 0.14;
-      shadowPlane.scale.set(shadowScale, shadowScale, 1);
-      shadowPlane.material.opacity = 1 - smoothP * 0.28;
-
-      // Camera frames the closed processor cleanly below the headline at p=0,
-      // and pulls gently back/down to showcase all 5 vertically separated real layers at p=1
-      const camY = 3.0 - smoothP * 0.48;
-      const camZ = 7.05 + smoothP * 1.65;
-      const lookY = 0.92 - smoothP * 0.38;
-      camera.position.set(smoothMx * 0.34, camY, camZ);
-      camera.lookAt(0, lookY, 0);
-
-      renderer.render(scene, camera);
-    };
-    animate();
+    }
 
     return () => {
+      disposed = true;
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
       io.disconnect();
@@ -736,9 +1006,19 @@ export function Processor3D({ progressRef, pointerRef }) {
           else obj.material.dispose();
         }
       });
-      [lidColor, lidRough, lidBump, pcbColor, pcbEdge, rdlTex, realDieTex, realBgaTex, shadowTex].forEach(
-        (tex) => tex.dispose()
-      );
+      [
+        lidColor,
+        lidRough,
+        lidBump,
+        timTex,
+        fallbackDieTex,
+        fallbackBgaTex,
+        pcbColor,
+        pcbEdge,
+        rdlTex,
+        shadowTex,
+        ...loadedTextures,
+      ].forEach((tex) => tex.dispose());
       envTarget.dispose();
       pmrem.dispose();
       renderer.dispose();
@@ -746,7 +1026,7 @@ export function Processor3D({ progressRef, pointerRef }) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, [progressRef, pointerRef]);
+  }, [progressRef, pointerRef, staticProgress]);
 
   return <div ref={mountRef} className="h-full w-full" aria-hidden="true" />;
 }

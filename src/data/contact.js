@@ -11,9 +11,13 @@ export const CONTACT_CONFIG = {
     "Hello, I would like to inquire about your semiconductor and electronic component products.",
   email: (import.meta.env.VITE_CONTACT_EMAIL || "").trim(),
   phone: (import.meta.env.VITE_CONTACT_PHONE || "").trim(),
-  address: (import.meta.env.VITE_OFFICE_ADDRESS || "").trim(),
+  address: (import.meta.env.VITE_OFFICE_ADDRESS || "").trim() || "Nagpur, Maharashtra, India",
   businessHours: (import.meta.env.VITE_BUSINESS_HOURS || "").trim(),
-  mapsEmbedUrl: (import.meta.env.VITE_GOOGLE_MAPS_EMBED_URL || "").trim(),
-  mapsDirectionsUrl: (import.meta.env.VITE_GOOGLE_MAPS_DIRECTIONS_URL || "").trim(),
+  mapsEmbedUrl:
+    (import.meta.env.VITE_GOOGLE_MAPS_EMBED_URL || "").trim() ||
+    "https://maps.google.com/maps?q=Nagpur,+Maharashtra,+India&t=&z=12&ie=UTF8&iwloc=&output=embed",
+  mapsDirectionsUrl:
+    (import.meta.env.VITE_GOOGLE_MAPS_DIRECTIONS_URL || "").trim() ||
+    "https://www.google.com/maps/dir/?api=1&destination=Nagpur%2C+Maharashtra%2C+India",
   apiEndpoint: (import.meta.env.VITE_RFQ_API_URL || "/api/rfq").trim(),
 };

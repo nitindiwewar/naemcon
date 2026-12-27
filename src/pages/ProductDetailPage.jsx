@@ -285,7 +285,7 @@ export function ProductDetailPage({
             {/* Right column: Tabbed content on screen; full sections on print */}
             <div className="min-w-0">
               <div
-                className="no-print mb-6 flex flex-wrap gap-1.5 border-b border-line pb-3"
+                className="no-print no-scrollbar mb-6 flex flex-nowrap gap-1.5 overflow-x-auto border-b border-line pb-3 sm:flex-wrap sm:overflow-visible"
                 role="tablist"
                 aria-label="Product detail sections"
               >
@@ -298,7 +298,7 @@ export function ProductDetailPage({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`rounded-full px-4 py-1.5 text-[0.84rem] font-semibold transition-colors ${
+                      className={`shrink-0 rounded-full px-4 py-2 text-[0.84rem] font-semibold transition-colors sm:py-1.5 ${
                         isActive
                           ? "bg-navy text-white"
                           : "border border-line bg-paper text-ink-secondary hover:border-brand hover:text-navy"

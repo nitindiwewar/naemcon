@@ -114,10 +114,10 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
         >
           <BrandMark size={28} inverse={false} className="h-7 w-7 shrink-0" />
           <span className="flex flex-col leading-none">
-            <strong className="text-[1.06rem] font-semibold tracking-[0.06em] text-[#0B1929]">
+            <strong className="text-[0.98rem] font-semibold tracking-[0.06em] text-[#0B1929] sm:text-[1.06rem]">
               NAEMCON
             </strong>
-            <small className="mt-0.5 text-[0.54rem] font-medium uppercase tracking-[0.22em] text-[#64748B]">
+            <small className="mt-0.5 text-[0.52rem] font-medium uppercase tracking-[0.2em] text-[#64748B] sm:text-[0.54rem] sm:tracking-[0.22em]">
               Semiconductors
             </small>
           </span>
@@ -271,7 +271,7 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
       {menuOpen && (
         <nav
           id="mobile-nav-drawer"
-          className="flex max-h-[calc(100dvh-68px)] flex-col overflow-y-auto border-t border-[#E2E8F0] bg-white px-4 py-4 shadow-[0_18px_40px_rgba(11,25,41,0.12)] lg:hidden"
+          className="flex max-h-[calc(100dvh-68px)] flex-col overflow-y-auto border-t border-[#E2E8F0] bg-white px-4 pb-8 pt-3 shadow-[0_18px_40px_rgba(11,25,41,0.12)] lg:hidden"
           aria-label="Mobile navigation"
         >
           {navItems.map((item) => {

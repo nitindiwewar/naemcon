@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 52" fill="none" role="img" aria-label="Solis Sensing &amp; MEMS logo">
+  <!-- Optical ToF / MEMS inertial aperture mark -->
+  <rect x="3" y="7" width="38" height="38" rx="19" fill="#0B1929"/>
+  <circle cx="22" cy="26" r="10.5" stroke="#93C5FD" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <circle cx="22" cy="26" r="4.8" fill="#FFFFFF"/>
+  <path d="M22 10.5V15M22 37V41.5M6.5 26H11M33 26H37.5" stroke="#1749AD" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Brand wordmark -->
+  <text x="54" y="26" fill="#0B1929" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="3.2">SOLIS</text>
+  <text x="54.5" y="39" fill="#64748B" font-family="'IBM Plex Mono', Consolas, monospace" font-size="8.2" font-weight="500" letter-spacing="1.9">SENSING &amp; MEMS</text>
+</svg>

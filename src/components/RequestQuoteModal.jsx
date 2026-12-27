@@ -182,7 +182,7 @@ export function RequestQuoteModal({
   if (!open) return null;
 
   const inputClass = (hasErr) =>
-    `h-10 w-full rounded-lg border bg-white px-3 text-[0.88rem] text-[#0B1929] placeholder:text-[#64748B] focus:border-[#1749AD] focus:outline-none ${
+    `h-11 w-full rounded-lg border bg-white px-3 text-base text-[#0B1929] placeholder:text-[#64748B] focus:border-[#1749AD] focus:outline-none sm:h-10 sm:text-[0.88rem] ${
       hasErr ? "border-[#DC2626]" : "border-[#CBD5E1]"
     }`;
 
@@ -370,7 +370,7 @@ export function RequestQuoteModal({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
                 <div>
                   <label htmlFor="rfq-qty" className="mb-1 block text-[0.78rem] font-medium text-[#475569]">
                     Quantity
@@ -419,7 +419,7 @@ export function RequestQuoteModal({
                 rows={3}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full resize-y rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[0.88rem] text-[#0B1929] placeholder:text-[#64748B] focus:border-[#1749AD] focus:outline-none"
+                className="w-full resize-y rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-base text-[#0B1929] placeholder:text-[#64748B] focus:border-[#1749AD] focus:outline-none sm:text-[0.88rem]"
               />
             </div>
           </div>
@@ -437,18 +437,18 @@ export function RequestQuoteModal({
             </div>
           )}
 
-          <div className="mt-6 flex items-center justify-end gap-3 border-t border-[#E2E8F0] pt-4">
+          <div className="mt-6 flex flex-col-reverse items-stretch justify-end gap-2.5 border-t border-[#E2E8F0] pt-4 sm:flex-row sm:items-center sm:gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="btn-soft inline-flex h-10 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-4 text-[0.85rem] font-medium text-[#475569] hover:border-[#CBD5E1] hover:text-[#0B1929]"
+              className="btn-soft inline-flex h-11 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-4 text-[0.85rem] font-medium text-[#475569] hover:border-[#CBD5E1] hover:text-[#0B1929] sm:h-10"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="btn-soft inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#1749AD] px-6 text-[0.86rem] font-medium text-white hover:bg-[#123B8C] disabled:opacity-60"
+              className="btn-soft inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#1749AD] px-6 text-[0.86rem] font-medium text-white hover:bg-[#123B8C] disabled:opacity-60 sm:h-10"
             >
               {submitting && (
                 <svg

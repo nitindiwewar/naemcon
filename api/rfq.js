@@ -84,6 +84,7 @@ export default async function handler(req, res) {
   const email = stripHeaderBreaks(body.email).slice(0, 200);
   const phone = cleanText(body.phone, 40);
   const company = cleanText(body.company, 160);
+  const inquiryType = cleanText(body.inquiryType, 120);
   const productName = cleanText(body.productName, 200);
   const partNumber = cleanText(body.partNumber, 120);
   const manufacturerName = cleanText(body.manufacturerName, 160);
@@ -127,6 +128,7 @@ export default async function handler(req, res) {
     ["Email Address", email],
     ["Phone Number", phone || "Not provided"],
     ["Company Name", company || "Not provided"],
+    inquiryType ? ["Inquiry Type", inquiryType] : null,
     productName ? ["Product Name", productName] : null,
     partNumber ? ["Manufacturer Part Number", partNumber] : null,
     manufacturerName ? ["Manufacturer", manufacturerName] : null,

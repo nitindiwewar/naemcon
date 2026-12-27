@@ -401,7 +401,7 @@ export function ToolsPage({ products, onNavigate }) {
                   <h2 className="m-0 mb-4 font-display text-[1.25rem] font-semibold text-navy">
                     Resistor Voltage Divider
                   </h2>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <label className="text-[0.78rem] font-medium text-ink-secondary">
                       Vin (V)
                       <input
@@ -409,7 +409,7 @@ export function ToolsPage({ products, onNavigate }) {
                         step="any"
                         value={vin}
                         onChange={(e) => setVin(Number(e.target.value) || 0)}
-                        className="tabular-mono mt-1 w-full rounded-lg border border-line-strong bg-paper px-3 py-2 text-[0.88rem] text-navy"
+                        className="tabular-mono mt-1 w-full rounded-lg border border-line-strong bg-paper px-3 py-2 text-base text-navy sm:text-[0.88rem]"
                       />
                     </label>
                     <label className="text-[0.78rem] font-medium text-ink-secondary">
@@ -420,7 +420,7 @@ export function ToolsPage({ products, onNavigate }) {
                         step="any"
                         value={rTopKohm}
                         onChange={(e) => setRTopKohm(Number(e.target.value) || 1)}
-                        className="tabular-mono mt-1 w-full rounded-lg border border-line-strong bg-paper px-3 py-2 text-[0.88rem] text-navy"
+                        className="tabular-mono mt-1 w-full rounded-lg border border-line-strong bg-paper px-3 py-2 text-base text-navy sm:text-[0.88rem]"
                       />
                     </label>
                     <label className="text-[0.78rem] font-medium text-ink-secondary">
@@ -431,11 +431,11 @@ export function ToolsPage({ products, onNavigate }) {
                         step="any"
                         value={rBotKohm}
                         onChange={(e) => setRBotKohm(Number(e.target.value) || 1)}
-                        className="tabular-mono mt-1 w-full rounded-lg border border-line-strong bg-paper px-3 py-2 text-[0.88rem] text-navy"
+                        className="tabular-mono mt-1 w-full rounded-lg border border-line-strong bg-paper px-3 py-2 text-base text-navy sm:text-[0.88rem]"
                       />
                     </label>
                   </div>
-                  <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+                  <div className="mt-4 grid grid-cols-1 gap-3 text-center min-[400px]:grid-cols-3">
                     <div className="rounded-xl bg-gold-wash p-3">
                       <span className="block text-[0.7rem] text-gold-text">Vout</span>
                       <strong className="tabular-mono text-[1.08rem] text-navy">

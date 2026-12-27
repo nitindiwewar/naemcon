@@ -28,13 +28,14 @@ export function FloatingWhatsApp({ hidden = false }) {
     : "";
 
   return (
-    <div className="no-print fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2">
+    <div className="no-print fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-40 flex flex-col items-end gap-2 sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:right-[max(1.25rem,env(safe-area-inset-right))]">
       {noticeOpen && !hasNumber && (
         <div
           role="status"
           className="max-w-[260px] rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[0.78rem] text-[#475569] shadow-[0_12px_30px_rgba(11,25,41,0.14)]"
         >
-          WhatsApp number is pending configuration (<code>VITE_WHATSAPP_NUMBER</code>).
+          Direct WhatsApp chat will be enabled once the business number is finalized. Please use
+          the Contact Us form in the meantime.
         </div>
       )}
 
@@ -45,7 +46,7 @@ export function FloatingWhatsApp({ hidden = false }) {
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
           title="Chat on WhatsApp"
-          className="inline-flex h-13 w-13 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.34)] transition-transform duration-200 hover:scale-105 hover:bg-[#1FB858] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1749AD]"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.34)] transition-transform duration-200 hover:scale-105 hover:bg-[#1FB858] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1749AD] sm:h-13 sm:w-13"
         >
           <WhatsAppGlyph />
         </a>
@@ -53,9 +54,9 @@ export function FloatingWhatsApp({ hidden = false }) {
         <button
           type="button"
           onClick={() => setNoticeOpen((o) => !o)}
-          aria-label="Chat on WhatsApp (number pending configuration)"
+          aria-label="WhatsApp inquiry information"
           title="Chat on WhatsApp"
-          className="inline-flex h-13 w-13 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.3)] transition-transform duration-200 hover:scale-105 hover:bg-[#1FB858] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1749AD]"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.3)] transition-transform duration-200 hover:scale-105 hover:bg-[#1FB858] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1749AD] sm:h-13 sm:w-13"
         >
           <WhatsAppGlyph />
         </button>

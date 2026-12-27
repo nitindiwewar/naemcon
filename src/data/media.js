@@ -10,6 +10,11 @@ export const SITE_MEDIA = {
     alt: "Macro photograph of an exposed silicon processor die with gold wire bonds inside a dark blue ceramic cavity",
     caption: "Exposed silicon die · gold wire-bond frame (representative photography)",
   },
+  aboutHeroSilicon: {
+    src: "/images/about-hero-silicon.jpg",
+    alt: "Studio photograph of a silicon wafer beside a brushed-nickel integrated circuit package on a light neutral surface",
+    caption: "Silicon wafer & integrated circuit package — representative imagery",
+  },
   waferMacro: {
     src: "/images/wafer-macro.jpg",
     alt: "Close-up macro photograph of a silicon wafer die array reflecting amber and gold light",

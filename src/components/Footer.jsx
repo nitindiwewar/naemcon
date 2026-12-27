@@ -106,16 +106,18 @@ export function Footer({ categories, onNavigate }) {
                 </a>
               </p>
             ) : (
-              <p className="m-0 text-[#64748B]">Email: Pending configuration</p>
+              <p className="m-0">
+                <a href="/contact" onClick={(e) => go(e, "/contact")} className="hover:text-[#1749AD]">
+                  Send an inquiry via Contact Us
+                </a>
+              </p>
             )}
-            {CONTACT_CONFIG.phone ? (
+            {CONTACT_CONFIG.phone && (
               <p className="m-0">
                 <a href={`tel:${CONTACT_CONFIG.phone.replace(/[^\d+]/g, "")}`} className="hover:text-[#1749AD]">
                   {CONTACT_CONFIG.phone}
                 </a>
               </p>
-            ) : (
-              <p className="m-0 text-[#64748B]">Phone: Pending configuration</p>
             )}
             {CONTACT_CONFIG.address && (
               <p className="m-0 leading-[1.55]">{CONTACT_CONFIG.address}</p>
@@ -125,7 +127,7 @@ export function Footer({ categories, onNavigate }) {
       </div>
 
       <div className="border-t border-[#E2E8F0]">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-2 px-4 py-5 text-[0.78rem] text-[#64748B] sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-2 px-4 pb-20 pt-5 text-[0.78rem] text-[#64748B] sm:px-6 sm:py-5 lg:px-8">
           <span>© {new Date().getFullYear()} NAEMCON Semiconductors. All rights reserved.</span>
           <span>Reference catalog data · Pricing on request</span>
         </div>

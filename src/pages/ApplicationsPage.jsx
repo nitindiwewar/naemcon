@@ -117,7 +117,7 @@ export function ApplicationsPage({ products, initialSystemId = "", onNavigate })
               <p className="m-0 mt-2.5 max-w-[58ch] text-[0.94rem] leading-[1.62] text-ink-secondary">
                 {system.summary}
               </p>
-              <dl className="m-0 mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4">
+              <dl className="m-0 mt-5 grid grid-cols-1 gap-3 border-t border-line pt-4 min-[400px]:grid-cols-3">
                 {system.keyMetrics.map((m) => (
                   <div key={m.label} className="min-w-0">
                     <dt className="text-[0.7rem] text-ink-muted">{m.label}</dt>

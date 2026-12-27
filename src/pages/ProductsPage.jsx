@@ -8,7 +8,9 @@ export function ProductsPage({
   packages,
   shortcuts,
   filteredProducts,
+  totalProductCount,
   filters,
+  activeFamilyLabel,
   onChangeFilter,
   onResetFilters,
   onApplyShortcut,
@@ -27,7 +29,9 @@ export function ProductsPage({
         packages={packages}
         shortcuts={shortcuts}
         filteredProducts={filteredProducts}
+        totalProductCount={totalProductCount}
         filters={filters}
+        activeFamilyLabel={activeFamilyLabel}
         onChangeFilter={onChangeFilter}
         onResetFilters={onResetFilters}
         onApplyShortcut={onApplyShortcut}

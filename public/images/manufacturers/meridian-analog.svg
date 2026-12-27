@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 52" fill="none" role="img" aria-label="Meridian Analog Labs logo">
+  <!-- Precision analog sine-wave + meridian ring mark -->
+  <circle cx="22" cy="26" r="19" stroke="#0B1929" stroke-width="2.6"/>
+  <line x1="22" y1="7" x2="22" y2="45" stroke="#CBD8EA" stroke-width="1.5"/>
+  <path d="M7.5 26C11.5 14 17.5 14 22 26C26.5 38 32.5 38 36.5 26" stroke="#1749AD" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="22" cy="26" r="2.8" fill="#0B1929"/>
+  <!-- Brand wordmark -->
+  <text x="54" y="26" fill="#0B1929" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="2.4">MERIDIAN</text>
+  <text x="54.5" y="39" fill="#64748B" font-family="'IBM Plex Mono', Consolas, monospace" font-size="8.2" font-weight="500" letter-spacing="2.1">ANALOG LABS</text>
+</svg>

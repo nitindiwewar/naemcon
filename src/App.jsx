@@ -16,7 +16,6 @@ import {
 import { useRouter } from "./hooks/useRouter.js";
 import { Header } from "./components/Header.jsx";
 import { Footer } from "./components/Footer.jsx";
-import { ScrollProgress } from "./components/ScrollProgress.jsx";
 import { CommandPalette } from "./components/CommandPalette.jsx";
 import { RequestQuoteModal } from "./components/RequestQuoteModal.jsx";
 import { FloatingWhatsApp } from "./components/FloatingWhatsApp.jsx";
@@ -363,7 +362,7 @@ export default function App() {
     }
 
     if (path === "/about") {
-      return <AboutPage onNavigate={handleAppNavigate} />;
+      return <AboutPage categories={CATEGORIES} onNavigate={handleAppNavigate} />;
     }
 
     if (path === "/contact") {
@@ -410,15 +409,6 @@ export default function App() {
         currentPath={isKnownRoute ? path : ""}
         onNavigate={handleAppNavigate}
         onMenuToggle={setMobileMenuOpen}
-      />
-
-      <ScrollProgress />
-
-      {/* Subtle cobalt sweep bar firing smoothly on every route transition */}
-      <div
-        key={`sweep-${path}-${productSlug || ""}`}
-        aria-hidden="true"
-        className="animate-route-sweep no-print pointer-events-none fixed inset-x-0 top-[68px] z-[51] h-[2px] bg-[#1749AD]"
       />
 
       <main id="main-content" className="min-w-0 flex-1">
