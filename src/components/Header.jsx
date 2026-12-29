@@ -1,15 +1,22 @@
 import React, { useEffect, useRef, useState } from "react";
-import { BROWSE_CATEGORIES, buildCategoryHref } from "../data/categories.js";
-import { BrandMark, MenuIcon, CloseIcon } from "./Icons.jsx";
+import {
+  BROWSE_CATEGORIES,
+  buildCategoryHref,
+  buildSubcategoryHref,
+} from "../data/categories.js";
+import { MenuIcon, CloseIcon } from "./Icons.jsx";
 import { CategoryIcon } from "./CategoryIcon.jsx";
 
 export function Header({ currentPath, onNavigate, onMenuToggle }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
+  const [hoveredCatId, setHoveredCatId] = useState(null);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
+  const [mobileExpandedCatId, setMobileExpandedCatId] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef(null);
   const closeTimerRef = useRef(0);
+  const openedByHoverAtRef = useRef(0);
 
   const isHome = currentPath === "/";
   const useSolidSurface = scrolled || !isHome || productsOpen || menuOpen;
@@ -36,11 +43,13 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
       if (e.key === "Escape") {
         setMenuOpen(false);
         setProductsOpen(false);
+        setHoveredCatId(null);
       }
     };
     const onClickOutside = (e) => {
       if (headerRef.current && !headerRef.current.contains(e.target)) {
         setProductsOpen(false);
+        setHoveredCatId(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -55,7 +64,9 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
   useEffect(() => {
     setMenuOpen(false);
     setProductsOpen(false);
+    setHoveredCatId(null);
     setMobileProductsOpen(false);
+    setMobileExpandedCatId(null);
   }, [currentPath]);
 
   const clearCloseTimer = () => {
@@ -67,12 +78,32 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
 
   const openProducts = () => {
     clearCloseTimer();
+    if (!productsOpen) openedByHoverAtRef.current = Date.now();
     setProductsOpen(true);
+  };
+
+  const handleProductsClick = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    clearCloseTimer();
+    if (!productsOpen) {
+      setProductsOpen(true);
+      return;
+    }
+    // Avoid immediately closing when hover opened the menu right before click
+    if (Date.now() - openedByHoverAtRef.current < 400) {
+      return;
+    }
+    setProductsOpen(false);
+    setHoveredCatId(null);
   };
 
   const scheduleCloseProducts = () => {
     clearCloseTimer();
-    closeTimerRef.current = window.setTimeout(() => setProductsOpen(false), 140);
+    closeTimerRef.current = window.setTimeout(() => {
+      setProductsOpen(false);
+      setHoveredCatId(null);
+    }, 140);
   };
 
   const handleNav = (e, href) => {
@@ -109,18 +140,22 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
         <a
           href="/"
           onClick={(e) => handleNav(e, "/")}
-          className="inline-flex items-center gap-2.5"
-          aria-label="NAEMCON Semiconductors home"
+          className="inline-flex shrink-0 items-center gap-2 sm:gap-2.5"
+          aria-label="NAEMCON Semiconductor Distributor home"
         >
-          <BrandMark size={28} inverse={false} className="h-7 w-7 shrink-0" />
-          <span className="flex flex-col leading-none">
-            <strong className="text-[0.98rem] font-semibold tracking-[0.06em] text-[#0B1929] sm:text-[1.06rem]">
-              NAEMCON
-            </strong>
-            <small className="mt-0.5 text-[0.52rem] font-medium uppercase tracking-[0.2em] text-[#64748B] sm:text-[0.54rem] sm:tracking-[0.22em]">
-              Semiconductors
-            </small>
-          </span>
+          <img
+            src="/images/naemcon-mark.png"
+            alt=""
+            decoding="async"
+            aria-hidden="true"
+            className="block h-9 w-auto shrink-0 object-contain sm:h-10"
+          />
+          <img
+            src="/images/naemcon-wordmark.png"
+            alt="NAEMCON Semiconductor Distributor"
+            decoding="async"
+            className="block h-[23px] w-auto shrink-0 object-contain sm:h-[26px]"
+          />
         </a>
 
         {/* Desktop nav */}
@@ -150,7 +185,7 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
                       aria-current={isProductsActive ? "page" : undefined}
                       aria-expanded={productsOpen}
                       aria-haspopup="true"
-                      onClick={(e) => handleNav(e, item.href)}
+                      onClick={handleProductsClick}
                       className={`inline-flex items-center gap-1 py-2 text-[0.875rem] font-medium transition-colors ${
                         active
                           ? "text-[#1749AD]"
@@ -248,20 +283,102 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
               </a>
             </div>
 
-            <div className="grid grid-cols-6 gap-2.5">
-              {BROWSE_CATEGORIES.map((cat) => (
-                <a
-                  key={cat.id}
-                  href={buildCategoryHref(cat)}
-                  onClick={(e) => handleNav(e, buildCategoryHref(cat))}
-                  className="group flex items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-[0.82rem] font-medium text-[#0B1929] transition-colors hover:border-[#CBD8EA] hover:bg-[#EDF3FA]"
-                >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EDF3FA] text-[#1749AD] transition-colors group-hover:bg-[#1749AD] group-hover:text-white">
-                    <CategoryIcon name={cat.iconKey} size={15} />
-                  </span>
-                  <span className="leading-tight">{cat.name}</span>
-                </a>
-              ))}
+            <div
+              className="grid grid-cols-6 gap-2.5"
+              onMouseLeave={() => setHoveredCatId(null)}
+            >
+              {BROWSE_CATEGORIES.map((cat, idx) => {
+                const hasSubs = Boolean(cat.subcategories?.length);
+                const isHovered = hasSubs && hoveredCatId === cat.id;
+                const alignRight = idx % 6 >= 4;
+
+                return (
+                  <div
+                    key={cat.id}
+                    className="relative"
+                    onMouseEnter={() => setHoveredCatId(hasSubs ? cat.id : null)}
+                    onFocus={() => setHoveredCatId(hasSubs ? cat.id : null)}
+                    onBlur={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget)) {
+                        setHoveredCatId((prev) => (prev === cat.id ? null : prev));
+                      }
+                    }}
+                  >
+                    <a
+                      href={buildCategoryHref(cat)}
+                      aria-haspopup={hasSubs ? "true" : undefined}
+                      aria-expanded={hasSubs ? isHovered : undefined}
+                      onClick={(e) => handleNav(e, buildCategoryHref(cat))}
+                      className={`group flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-[0.82rem] font-medium transition-colors ${
+                        isHovered
+                          ? "border-[#CBD8EA] bg-[#EDF3FA] text-[#1749AD]"
+                          : "border-transparent text-[#0B1929] hover:border-[#CBD8EA] hover:bg-[#EDF3FA]"
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors ${
+                            isHovered
+                              ? "bg-[#1749AD] text-white"
+                              : "bg-[#EDF3FA] text-[#1749AD] group-hover:bg-[#1749AD] group-hover:text-white"
+                          }`}
+                        >
+                          <CategoryIcon name={cat.iconKey} size={15} />
+                        </span>
+                        <span className="leading-tight">{cat.name}</span>
+                      </span>
+                      {hasSubs && (
+                        <svg
+                          width="11"
+                          height="11"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                          aria-hidden="true"
+                          className={`shrink-0 transition-transform duration-200 ${
+                            isHovered ? "rotate-180 text-[#1749AD]" : "text-[#94A3B8]"
+                          }`}
+                        >
+                          <path
+                            d="M2.5 4.5L6 8L9.5 4.5"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      )}
+                    </a>
+
+                    {/* Hover flyout showing ONLY the hovered category's sub-categories */}
+                    {isHovered && (
+                      <div
+                        className={`animate-dropdown-in absolute top-full z-30 min-w-[248px] pt-1.5 ${
+                          alignRight ? "right-0" : "left-0"
+                        }`}
+                      >
+                        <div className="rounded-xl border border-[#E2E8F0] bg-white p-2 shadow-[0_18px_40px_rgba(11,25,41,0.12)]">
+                          <p className="m-0 px-2.5 pb-1.5 pt-1 text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-[#1749AD]">
+                            {cat.name}
+                          </p>
+                          <ul className="m-0 list-none space-y-0.5 p-0">
+                            {cat.subcategories.map((sub) => (
+                              <li key={sub.id}>
+                                <a
+                                  href={buildSubcategoryHref(cat, sub)}
+                                  onClick={(e) => handleNav(e, buildSubcategoryHref(cat, sub))}
+                                  className="block rounded-lg px-2.5 py-2 text-[0.8rem] font-medium text-[#334155] transition-colors hover:bg-[#EDF3FA] hover:text-[#1749AD]"
+                                >
+                                  {sub.name}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -278,23 +395,20 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
             if (item.hasMenu) {
               return (
                 <div key={item.href} className="border-b border-[#E2E8F0]">
-                  <div className="flex items-center justify-between">
-                    <a
-                      href={item.href}
-                      onClick={(e) => handleNav(e, item.href)}
-                      className={`flex-1 py-3.5 text-[0.95rem] font-medium ${
+                  <button
+                    type="button"
+                    onClick={() => setMobileProductsOpen((o) => !o)}
+                    aria-expanded={mobileProductsOpen}
+                    className="flex w-full items-center justify-between py-3.5 text-left"
+                  >
+                    <span
+                      className={`text-[0.95rem] font-medium ${
                         isProductsActive ? "text-[#1749AD]" : "text-[#0B1929]"
                       }`}
                     >
                       {item.label}
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setMobileProductsOpen((o) => !o)}
-                      aria-expanded={mobileProductsOpen}
-                      aria-label="Toggle product categories"
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-[#475569] hover:bg-[#F7F9FC] hover:text-[#1749AD]"
-                    >
+                    </span>
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#475569]">
                       <svg
                         width="16"
                         height="16"
@@ -313,23 +427,87 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
                           strokeLinejoin="round"
                         />
                       </svg>
-                    </button>
-                  </div>
+                    </span>
+                  </button>
                   {mobileProductsOpen && (
-                    <div className="mb-3 grid grid-cols-1 gap-1 sm:grid-cols-2">
-                      {BROWSE_CATEGORIES.map((cat) => (
-                        <a
-                          key={cat.id}
-                          href={buildCategoryHref(cat)}
-                          onClick={(e) => handleNav(e, buildCategoryHref(cat))}
-                          className="flex min-h-[42px] items-center gap-2.5 rounded-lg px-2 py-2 text-[0.84rem] text-[#475569] hover:bg-[#EDF3FA] hover:text-[#1749AD]"
-                        >
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-[#EDF3FA] text-[#1749AD]">
-                            <CategoryIcon name={cat.iconKey} size={14} />
-                          </span>
-                          <span>{cat.name}</span>
-                        </a>
-                      ))}
+                    <div className="mb-3 space-y-2">
+                      <a
+                        href="/products"
+                        onClick={(e) => handleNav(e, "/products")}
+                        className="flex min-h-[40px] items-center justify-between rounded-lg bg-[#EDF3FA] px-3 py-2 text-[0.84rem] font-semibold text-[#1749AD] hover:bg-[#1749AD] hover:text-white"
+                      >
+                        <span>View All Products</span>
+                        <span aria-hidden="true">→</span>
+                      </a>
+                      <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                      {BROWSE_CATEGORIES.map((cat) => {
+                        const hasSubs = Boolean(cat.subcategories?.length);
+                        const isExpanded = hasSubs && mobileExpandedCatId === cat.id;
+                        return (
+                          <div key={cat.id}>
+                            <div className="flex items-center">
+                              <a
+                                href={buildCategoryHref(cat)}
+                                onClick={(e) => handleNav(e, buildCategoryHref(cat))}
+                                className="flex min-h-[42px] flex-1 items-center gap-2.5 rounded-lg px-2 py-2 text-[0.84rem] font-medium text-[#0B1929] hover:bg-[#EDF3FA] hover:text-[#1749AD]"
+                              >
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-[#EDF3FA] text-[#1749AD]">
+                                  <CategoryIcon name={cat.iconKey} size={14} />
+                                </span>
+                                <span>{cat.name}</span>
+                              </a>
+                              {hasSubs && (
+                                <button
+                                  type="button"
+                                  aria-expanded={isExpanded}
+                                  aria-label={`Toggle ${cat.name} sub-categories`}
+                                  onClick={() =>
+                                    setMobileExpandedCatId((prev) =>
+                                      prev === cat.id ? null : cat.id
+                                    )
+                                  }
+                                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#64748B] hover:bg-[#EDF3FA] hover:text-[#1749AD]"
+                                >
+                                  <svg
+                                    width="13"
+                                    height="13"
+                                    viewBox="0 0 12 12"
+                                    fill="none"
+                                    aria-hidden="true"
+                                    className={`transition-transform duration-200 ${
+                                      isExpanded ? "rotate-180 text-[#1749AD]" : ""
+                                    }`}
+                                  >
+                                    <path
+                                      d="M2.5 4.5L6 8L9.5 4.5"
+                                      stroke="currentColor"
+                                      strokeWidth="1.5"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                    />
+                                  </svg>
+                                </button>
+                              )}
+                            </div>
+                            {isExpanded && (
+                              <ul className="m-0 mb-1.5 ml-9 list-none space-y-0.5 border-l border-[#E2E8F0] p-0 pl-3">
+                                {cat.subcategories.map((sub) => (
+                                  <li key={sub.id}>
+                                    <a
+                                      href={buildSubcategoryHref(cat, sub)}
+                                      onClick={(e) => handleNav(e, buildSubcategoryHref(cat, sub))}
+                                      className="flex min-h-[36px] items-center py-1 text-[0.78rem] text-[#475569] hover:text-[#1749AD]"
+                                    >
+                                      {sub.name}
+                                    </a>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        );
+                      })}
+                      </div>
                     </div>
                   )}
                 </div>

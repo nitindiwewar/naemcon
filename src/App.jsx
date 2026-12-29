@@ -6,7 +6,7 @@ import {
   QUICK_SHORTCUTS,
   PRODUCTS,
 } from "./data/products.js";
-import { BROWSE_CATEGORIES } from "./data/categories.js";
+import { BROWSE_CATEGORIES, findSubcategoryById } from "./data/categories.js";
 import {
   filterAndSortProducts,
   getUniquePackages,
@@ -35,6 +35,7 @@ const INITIAL_FILTERS = {
   grade: "all",
   pkg: "all",
   family: "",
+  sub: "",
   sort: "featured",
 };
 
@@ -79,6 +80,7 @@ function parseFiltersFromSearch(searchString) {
   const pkg = params.get("pkg");
   const q = params.get("q");
   const family = params.get("family") || "";
+  const sub = params.get("sub") || "";
   return {
     ...INITIAL_FILTERS,
     category: category && CATEGORIES.some((c) => c.id === category) ? category : "all",
@@ -88,6 +90,7 @@ function parseFiltersFromSearch(searchString) {
     pkg: pkg || "all",
     search: q || "",
     family,
+    sub,
   };
 }
 
@@ -99,6 +102,7 @@ function buildProductsUrl(filters) {
   if (filters.pkg !== "all") params.set("pkg", filters.pkg);
   if (filters.search.trim()) params.set("q", filters.search.trim());
   if (filters.family) params.set("family", filters.family);
+  if (filters.sub) params.set("sub", filters.sub);
   const qs = params.toString();
   return qs ? `/products?${qs}` : "/products";
 }
@@ -219,21 +223,56 @@ export default function App() {
   const packages = useMemo(() => getUniquePackages(PRODUCTS), []);
   const manufacturerCounts = useMemo(() => getManufacturerCounts(PRODUCTS), []);
 
+  const activeSub = useMemo(() => findSubcategoryById(filters.sub), [filters.sub]);
+
   const filteredProducts = useMemo(() => {
-    if (filters.family) return [];
-    return filterAndSortProducts(PRODUCTS, filters);
-  }, [filters]);
+    if (activeSub && !activeSub.catalogCategory) return [];
+    if (!activeSub && filters.family) return [];
+    const effectiveCategory =
+      activeSub?.catalogCategory && activeSub.catalogCategory !== "all"
+        ? activeSub.catalogCategory
+        : filters.category;
+    return filterAndSortProducts(PRODUCTS, {
+      ...filters,
+      category: effectiveCategory,
+    });
+  }, [filters, activeSub]);
 
   const activeFamilyLabel = useMemo(() => {
+    if (activeSub) return activeSub.name;
     if (!filters.family) return "";
     const match = BROWSE_CATEGORIES.find((c) => c.id === filters.family);
     return match ? match.name : filters.family;
-  }, [filters.family]);
+  }, [filters.family, activeSub]);
 
   const handleFilterChange = useCallback(
     (field, value) => {
       setFilters((prev) => {
-        const next = { ...prev, [field]: value, family: "" };
+        let next;
+        if (field === "sub") {
+          const picked = findSubcategoryById(value);
+          next = {
+            ...prev,
+            sub: value,
+            family: picked && !picked.catalogCategory ? picked.parentId : "",
+            category:
+              picked?.catalogCategory && picked.catalogCategory !== "all"
+                ? picked.catalogCategory
+                : "all",
+          };
+        } else if (field === "category" || field === "family") {
+          next = {
+            ...prev,
+            [field]: value,
+            family: field === "family" ? value : "",
+            sub: "",
+          };
+        } else {
+          next = {
+            ...prev,
+            [field]: value,
+          };
+        }
         if (path === "/products") {
           navigate(buildProductsUrl(next), { replace: true, preserveScroll: true });
         }

@@ -369,7 +369,7 @@
 }
 
 .manufacturer-marquee-track {
-  animation: manufacturerMarquee 32s linear infinite;
+  animation: manufacturerMarquee 38s linear infinite;
   will-change: transform;
 }
 

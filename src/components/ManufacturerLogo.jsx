@@ -10,20 +10,23 @@ import { getManufacturerLogo } from "../data/manufacturerLogos.js";
 export function ManufacturerLogo({
   manufacturer,
   variant = "marquee",
+  theme = "light",
   showFallbackNote = false,
   className = "",
 }) {
   if (!manufacturer) return null;
   const entry = getManufacturerLogo(manufacturer.id);
+  const resolvedSrc =
+    theme === "dark" && entry?.darkLogoSrc ? entry.darkLogoSrc : entry?.logoSrc;
 
-  if (entry?.logoSrc) {
+  if (resolvedSrc) {
     const imgSizeClass =
       variant === "card"
         ? "h-9 max-h-9 w-auto max-w-[168px] sm:h-11 sm:max-h-11 sm:max-w-[205px]"
-        : "h-8 max-h-8 w-auto max-w-[156px] sm:h-10 sm:max-h-10 sm:max-w-[195px]";
+        : "h-10 max-h-10 w-auto max-w-[180px] sm:h-12 sm:max-h-12 sm:max-w-[215px]";
     return (
       <img
-        src={entry.logoSrc}
+        src={resolvedSrc}
         alt={`${manufacturer.name} logo`}
         loading="lazy"
         decoding="async"

@@ -1,9 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 52" fill="none" role="img" aria-label="Nordkapp Power Systems logo">
-  <!-- Nordic hexagonal high-voltage power mark -->
   <path d="M22 5L39 14.8V37.2L22 47L5 37.2V14.8L22 5Z" fill="#1749AD"/>
   <path d="M22 10.5L34.2 17.5V34.5L22 41.5L9.8 34.5V17.5L22 10.5Z" fill="#0B1929"/>
-  <path d="M24.2 14L14.5 27.5H21.2L19.6 38L29.5 24.5H22.8L24.2 14Z" fill="#FFFFFF"/>
-  <!-- Brand wordmark -->
-  <text x="54" y="26" fill="#0B1929" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="2.1">NORDKAPP</text>
+  <path d="M24.2 14L14.5 27.5H21.2L19.6 38L29.5 24.5H22.8L24.2 14Z" fill="#60A5FA"/>
+  <text x="54" y="26" fill="#0B1929" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="18.5" font-weight="700" letter-spacing="2.1">NORDKAPP</text>
   <text x="54.5" y="39" fill="#64748B" font-family="'IBM Plex Mono', Consolas, monospace" font-size="8.2" font-weight="500" letter-spacing="2">POWER SYSTEMS</text>
 </svg>

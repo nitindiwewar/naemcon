@@ -15,20 +15,16 @@ export function RequestQuoteModal({
   const prevFocusRef = useRef(null);
 
   const [fullName, setFullName] = useState("");
+  const [company, setCompany] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [company, setCompany] = useState("");
-  const [productName, setProductName] = useState("");
-  const [partNumber, setPartNumber] = useState("");
-  const [manufacturerName, setManufacturerName] = useState("");
-  const [quantity, setQuantity] = useState("");
-  const [targetDate, setTargetDate] = useState("");
-  const [message, setMessage] = useState("");
+  const [description, setDescription] = useState("");
+  const [selectedProduct, setSelectedProduct] = useState(null);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState({ type: "", text: "" });
 
-  // Prefill product info whenever modal opens with a selected part
+  // Prefill description when modal opens from a specific product
   useEffect(() => {
     if (!open) return;
     setSubmitState({ type: "", text: "" });
@@ -37,15 +33,20 @@ export function RequestQuoteModal({
       const matched = products.find((p) => p.id === initialPartId);
       if (matched) {
         const mfr = manufacturers.find((m) => m.id === matched.manufacturerId);
-        setProductName(matched.name);
-        setPartNumber(matched.partNumber);
-        setManufacturerName(mfr?.name || "");
+        setSelectedProduct({
+          name: matched.name,
+          partNumber: matched.partNumber,
+          manufacturerName: mfr?.name || "",
+        });
+        setDescription(
+          `Part: ${matched.name} (${matched.partNumber})${
+            mfr?.name ? ` — ${mfr.name}` : ""
+          }\nQuantity: `
+        );
+        return;
       }
-    } else {
-      setProductName("");
-      setPartNumber("");
-      setManufacturerName("");
     }
+    setSelectedProduct(null);
   }, [open, initialPartId, products, manufacturers]);
 
   // Modal accessibility: scroll lock, Escape close, focus trap, focus restore
@@ -91,8 +92,9 @@ export function RequestQuoteModal({
   const validate = () => {
     const next = {};
     if (!fullName.trim()) next.fullName = "Full name is required.";
+    if (!company.trim()) next.company = "Company name is required.";
     if (!email.trim()) {
-      next.email = "Email address is required.";
+      next.email = "Work email is required.";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       next.email = "Enter a valid email address.";
     }
@@ -100,17 +102,11 @@ export function RequestQuoteModal({
     if (!phone.trim()) {
       next.phone = "Phone number is required.";
     } else if (phoneDigits.length < 7 || phoneDigits.length > 16) {
-      next.phone = "Enter a valid phone number (include country code if applicable).";
+      next.phone = "Enter a valid phone number.";
     }
-    if (!company.trim()) next.company = "Company name is required.";
-
-    if (quantity.trim()) {
-      const q = Number(quantity);
-      if (!Number.isInteger(q) || q < 1 || q > 10000000) {
-        next.quantity = "Enter a positive whole number.";
-      }
+    if (!description.trim()) {
+      next.description = "Please describe your part numbers, quantities, or notes.";
     }
-
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -129,15 +125,13 @@ export function RequestQuoteModal({
         body: JSON.stringify({
           source: "rfq",
           fullName: fullName.trim(),
+          company: company.trim(),
           email: email.trim(),
           phone: phone.trim(),
-          company: company.trim(),
-          productName: productName.trim(),
-          partNumber: partNumber.trim(),
-          manufacturerName: manufacturerName.trim(),
-          quantity: quantity.trim() ? Number(quantity) : null,
-          targetDate: targetDate.trim(),
-          message: message.trim(),
+          productName: selectedProduct?.name || "",
+          partNumber: selectedProduct?.partNumber || "",
+          manufacturerName: selectedProduct?.manufacturerName || "",
+          message: description.trim(),
         }),
       });
 
@@ -147,32 +141,26 @@ export function RequestQuoteModal({
           type: "error",
           text:
             data.error ||
-            "Request could not be submitted. Please check backend email configuration and try again.",
+            "Request could not be submitted right now. Please try again later.",
         });
         return;
       }
 
       setSubmitState({
         type: "success",
-        text: "Your quote request has been accepted for delivery. Our team will follow up.",
+        text: "Your quote request has been received. Our team will follow up directly.",
       });
       setFullName("");
+      setCompany("");
       setEmail("");
       setPhone("");
-      setCompany("");
-      setQuantity("");
-      setTargetDate("");
-      setMessage("");
-      if (!initialPartId) {
-        setProductName("");
-        setPartNumber("");
-        setManufacturerName("");
-      }
+      setDescription("");
+      setSelectedProduct(null);
       setErrors({});
     } catch {
       setSubmitState({
         type: "error",
-        text: "Network error — the RFQ email service could not be reached. Please try again later.",
+        text: "Unable to reach the quote service right now. Please check your connection and try again later.",
       });
     } finally {
       setSubmitting(false);
@@ -182,7 +170,7 @@ export function RequestQuoteModal({
   if (!open) return null;
 
   const inputClass = (hasErr) =>
-    `h-11 w-full rounded-lg border bg-white px-3 text-base text-[#0B1929] placeholder:text-[#64748B] focus:border-[#1749AD] focus:outline-none sm:h-10 sm:text-[0.88rem] ${
+    `h-11 w-full rounded-lg border bg-[#F7F9FC] px-3.5 text-base text-[#0B1929] placeholder:text-[#64748B] transition-colors focus:border-[#1749AD] focus:bg-white focus:outline-none sm:text-[0.9rem] ${
       hasErr ? "border-[#DC2626]" : "border-[#CBD5E1]"
     }`;
 
@@ -198,46 +186,55 @@ export function RequestQuoteModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="rfq-modal-title"
-        className="animate-modal-pop flex max-h-[92dvh] w-full max-w-[660px] flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_24px_70px_rgba(11,25,41,0.22)]"
+        className="animate-modal-pop flex max-h-[92dvh] w-full max-w-[580px] flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] border-t-[3px] border-t-[#1749AD] bg-white shadow-[0_24px_70px_rgba(11,25,41,0.22)]"
       >
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E2E8F0] px-5 py-4 sm:px-7 sm:py-5">
-          <div>
+        {/* Header */}
+        <div className="flex shrink-0 items-start justify-between gap-4 px-5 pb-4 pt-6 sm:px-8 sm:pt-7">
+          <div className="min-w-0">
+            <p className="m-0 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-[#1749AD]">
+              Request for Quotation
+            </p>
             <h2
               id="rfq-modal-title"
-              className="m-0 text-[1.3rem] font-semibold tracking-[-0.015em] text-[#0B1929]"
+              className="m-0 mt-1 text-[1.65rem] font-semibold leading-tight tracking-[-0.025em] text-[#0B1929]"
             >
-              Request a Quote
+              RFQ Form
             </h2>
-            <p className="m-0 mt-1 text-[0.86rem] text-[#64748B]">
-              Share your requirements with our team.
+            <p className="m-0 mt-1.5 text-[0.9rem] leading-[1.5] text-[#475569]">
+              Share your part numbers and quantities. Our team replies directly.
             </p>
           </div>
+
           <button
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            aria-label="Close Request a Quote modal"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F7F9FC] text-[#475569] transition-colors hover:border-[#1749AD] hover:text-[#1749AD]"
+            aria-label="Close RFQ Form modal"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F7F9FC] text-[#475569] transition-colors hover:border-[#1749AD] hover:text-[#1749AD]"
           >
             <CloseIcon size={16} />
           </button>
         </div>
 
+        {/* Form Body */}
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="min-h-0 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 sm:py-6"
+          className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-6 pt-1 sm:px-8 sm:pb-8"
         >
-          {/* 4 Mandatory Contact Fields */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="rfq-full-name" className="mb-1 block text-[0.78rem] font-medium text-[#0B1929]">
+              <label
+                htmlFor="rfq-full-name"
+                className="mb-1.5 block text-[0.8rem] font-semibold text-[#0B1929]"
+              >
                 Full Name <span className="text-[#DC2626]">*</span>
               </label>
               <input
                 id="rfq-full-name"
                 type="text"
                 autoComplete="name"
+                placeholder="Your full name"
                 value={fullName}
                 onChange={(e) => {
                   setFullName(e.target.value);
@@ -255,13 +252,45 @@ export function RequestQuoteModal({
             </div>
 
             <div>
-              <label htmlFor="rfq-email" className="mb-1 block text-[0.78rem] font-medium text-[#0B1929]">
-                Email Address <span className="text-[#DC2626]">*</span>
+              <label
+                htmlFor="rfq-company"
+                className="mb-1.5 block text-[0.8rem] font-semibold text-[#0B1929]"
+              >
+                Company Name <span className="text-[#DC2626]">*</span>
+              </label>
+              <input
+                id="rfq-company"
+                type="text"
+                autoComplete="organization"
+                placeholder="Company name"
+                value={company}
+                onChange={(e) => {
+                  setCompany(e.target.value);
+                  if (errors.company) setErrors((p) => ({ ...p, company: "" }));
+                }}
+                aria-required="true"
+                aria-invalid={Boolean(errors.company)}
+                className={inputClass(Boolean(errors.company))}
+              />
+              {errors.company && (
+                <p role="alert" className="m-0 mt-1 text-[0.74rem] text-[#DC2626]">
+                  {errors.company}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="rfq-email"
+                className="mb-1.5 block text-[0.8rem] font-semibold text-[#0B1929]"
+              >
+                Work Email <span className="text-[#DC2626]">*</span>
               </label>
               <input
                 id="rfq-email"
                 type="email"
                 autoComplete="email"
+                placeholder="name@company.com"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -279,19 +308,23 @@ export function RequestQuoteModal({
             </div>
 
             <div>
-              <label htmlFor="rfq-phone" className="mb-1 block text-[0.78rem] font-medium text-[#0B1929]">
+              <label
+                htmlFor="rfq-phone"
+                className="mb-1.5 block text-[0.8rem] font-semibold text-[#0B1929]"
+              >
                 Phone Number <span className="text-[#DC2626]">*</span>
               </label>
               <input
                 id="rfq-phone"
                 type="tel"
+                inputMode="tel"
                 autoComplete="tel"
+                placeholder="+91 98765 43210"
                 value={phone}
                 onChange={(e) => {
                   setPhone(e.target.value);
                   if (errors.phone) setErrors((p) => ({ ...p, phone: "" }));
                 }}
-                placeholder="+1 / +91 ..."
                 aria-required="true"
                 aria-invalid={Boolean(errors.phone)}
                 className={inputClass(Boolean(errors.phone))}
@@ -302,126 +335,35 @@ export function RequestQuoteModal({
                 </p>
               )}
             </div>
-
-            <div>
-              <label htmlFor="rfq-company" className="mb-1 block text-[0.78rem] font-medium text-[#0B1929]">
-                Company Name <span className="text-[#DC2626]">*</span>
-              </label>
-              <input
-                id="rfq-company"
-                type="text"
-                autoComplete="organization"
-                value={company}
-                onChange={(e) => {
-                  setCompany(e.target.value);
-                  if (errors.company) setErrors((p) => ({ ...p, company: "" }));
-                }}
-                aria-required="true"
-                aria-invalid={Boolean(errors.company)}
-                className={inputClass(Boolean(errors.company))}
-              />
-              {errors.company && (
-                <p role="alert" className="m-0 mt-1 text-[0.74rem] text-[#DC2626]">
-                  {errors.company}
-                </p>
-              )}
-            </div>
           </div>
 
-          {/* Optional Product & Requirement Fields */}
-          <div className="mt-5 border-t border-[#E2E8F0] pt-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="rfq-product" className="mb-1 block text-[0.78rem] font-medium text-[#475569]">
-                  Product Name
-                </label>
-                <input
-                  id="rfq-product"
-                  type="text"
-                  value={productName}
-                  onChange={(e) => setProductName(e.target.value)}
-                  className={inputClass(false)}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="rfq-mpn" className="mb-1 block text-[0.78rem] font-medium text-[#475569]">
-                  Manufacturer Part Number
-                </label>
-                <input
-                  id="rfq-mpn"
-                  type="text"
-                  value={partNumber}
-                  onChange={(e) => setPartNumber(e.target.value)}
-                  className={`tabular-mono ${inputClass(false)}`}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="rfq-mfr" className="mb-1 block text-[0.78rem] font-medium text-[#475569]">
-                  Manufacturer
-                </label>
-                <input
-                  id="rfq-mfr"
-                  type="text"
-                  value={manufacturerName}
-                  onChange={(e) => setManufacturerName(e.target.value)}
-                  className={inputClass(false)}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
-                <div>
-                  <label htmlFor="rfq-qty" className="mb-1 block text-[0.78rem] font-medium text-[#475569]">
-                    Quantity
-                  </label>
-                  <input
-                    id="rfq-qty"
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={quantity}
-                    onChange={(e) => {
-                      setQuantity(e.target.value);
-                      if (errors.quantity) setErrors((p) => ({ ...p, quantity: "" }));
-                    }}
-                    aria-invalid={Boolean(errors.quantity)}
-                    className={`tabular-mono ${inputClass(Boolean(errors.quantity))}`}
-                  />
-                  {errors.quantity && (
-                    <p role="alert" className="m-0 mt-1 text-[0.72rem] text-[#DC2626]">
-                      {errors.quantity}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="rfq-date" className="mb-1 block text-[0.78rem] font-medium text-[#475569]">
-                    Target Date
-                  </label>
-                  <input
-                    id="rfq-date"
-                    type="date"
-                    value={targetDate}
-                    onChange={(e) => setTargetDate(e.target.value)}
-                    className={inputClass(false)}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4">
-              <label htmlFor="rfq-message" className="mb-1 block text-[0.78rem] font-medium text-[#475569]">
-                Additional Requirements / Message
-              </label>
-              <textarea
-                id="rfq-message"
-                rows={3}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                className="w-full resize-y rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-base text-[#0B1929] placeholder:text-[#64748B] focus:border-[#1749AD] focus:outline-none sm:text-[0.88rem]"
-              />
-            </div>
+          <div className="mt-4">
+            <label
+              htmlFor="rfq-description"
+              className="mb-1.5 block text-[0.8rem] font-semibold text-[#0B1929]"
+            >
+              Description <span className="text-[#DC2626]">*</span>
+            </label>
+            <textarea
+              id="rfq-description"
+              rows={4}
+              placeholder="Part numbers, quantities, target delivery, or notes..."
+              value={description}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                if (errors.description) setErrors((p) => ({ ...p, description: "" }));
+              }}
+              aria-required="true"
+              aria-invalid={Boolean(errors.description)}
+              className={`w-full resize-y rounded-lg border bg-[#F7F9FC] px-3.5 py-2.5 text-base text-[#0B1929] placeholder:text-[#64748B] transition-colors focus:border-[#1749AD] focus:bg-white focus:outline-none sm:text-[0.9rem] ${
+                errors.description ? "border-[#DC2626]" : "border-[#CBD5E1]"
+              }`}
+            />
+            {errors.description && (
+              <p role="alert" className="m-0 mt-1 text-[0.74rem] text-[#DC2626]">
+                {errors.description}
+              </p>
+            )}
           </div>
 
           {submitState.text && (
@@ -437,33 +379,36 @@ export function RequestQuoteModal({
             </div>
           )}
 
-          <div className="mt-6 flex flex-col-reverse items-stretch justify-end gap-2.5 border-t border-[#E2E8F0] pt-4 sm:flex-row sm:items-center sm:gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn-soft inline-flex h-11 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-4 text-[0.85rem] font-medium text-[#475569] hover:border-[#CBD5E1] hover:text-[#0B1929] sm:h-10"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="btn-soft inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#1749AD] px-6 text-[0.86rem] font-medium text-white hover:bg-[#123B8C] disabled:opacity-60 sm:h-10"
-            >
-              {submitting && (
-                <svg
-                  className="h-4 w-4 animate-spin"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="10" stroke="currentColor" strokeOpacity="0.25" strokeWidth="3" />
-                  <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                </svg>
-              )}
-              <span>{submitting ? "Submitting..." : "Submit Request"}</span>
-            </button>
-          </div>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="btn-soft mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1749AD] px-6 text-[0.94rem] font-semibold text-white shadow-[0_6px_18px_rgba(23,73,173,0.2)] hover:bg-[#123B8C] disabled:opacity-60"
+          >
+            {submitting && (
+              <svg
+                className="h-4 w-4 animate-spin"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeOpacity="0.25"
+                  strokeWidth="3"
+                />
+                <path
+                  d="M22 12a10 10 0 0 0-10-10"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              </svg>
+            )}
+            <span>{submitting ? "Submitting..." : "Submit Quote Request"}</span>
+          </button>
         </form>
       </div>
     </div>,

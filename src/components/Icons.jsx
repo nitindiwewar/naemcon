@@ -160,19 +160,17 @@ export function DownloadIcon(props) {
   );
 }
 
-export function BrandMark({ size = 30, inverse = false, className = "" }) {
-  const frameFill = inverse ? "#FFFFFF" : "#0B1F3A";
-  const innerStroke = inverse ? "#0B1F3A" : "#FFFFFF";
-  const accent = "#C8A84E";
+export function BrandMark({ size = 32, className = "" }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
-      <rect x="2" y="2" width="28" height="28" rx="3" fill={frameFill} />
-      <rect x="8.5" y="8.5" width="15" height="15" rx="1.5" stroke={innerStroke} strokeWidth="1.35" />
-      <rect x="13" y="13" width="6" height="6" fill={accent} />
-      <line x1="11" y1="2" x2="11" y2="5.5" stroke={accent} strokeWidth="1.2" />
-      <line x1="21" y1="2" x2="21" y2="5.5" stroke={accent} strokeWidth="1.2" />
-      <line x1="11" y1="26.5" x2="11" y2="30" stroke={accent} strokeWidth="1.2" />
-      <line x1="21" y1="26.5" x2="21" y2="30" stroke={accent} strokeWidth="1.2" />
-    </svg>
+    <img
+      src="/images/naemcon-mark.png"
+      alt=""
+      width={size}
+      height={size}
+      decoding="async"
+      aria-hidden="true"
+      className={`block shrink-0 object-contain ${className}`}
+      style={{ height: size, width: "auto" }}
+    />
   );
 }

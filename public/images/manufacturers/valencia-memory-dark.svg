@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 52" fill="none" role="img" aria-label="Valencia Memory Corp. logo">
+  <path d="M22 8L40 16.8L22 25.6L4 16.8L22 8Z" fill="#22C55E"/>
+  <path d="M4 25.2L22 34L40 25.2" stroke="#86EFAC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M4 33.4L22 42.2L40 33.4" stroke="#E2E8F0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="22" cy="16.8" r="2.2" fill="#FFFFFF"/>
+  <text x="54" y="26" fill="#FFFFFF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="18.5" font-weight="700" letter-spacing="2.4">VALENCIA</text>
+  <text x="54.5" y="39" fill="#86EFAC" font-family="'IBM Plex Mono', Consolas, monospace" font-size="8.2" font-weight="500" letter-spacing="2.1">MEMORY CORP.</text>
+</svg>

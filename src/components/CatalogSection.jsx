@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { BROWSE_CATEGORIES } from "../data/categories.js";
 import { ProductCard } from "./ProductCard.jsx";
 import { ProductTable } from "./ProductTable.jsx";
 import {
@@ -115,6 +116,29 @@ export function CatalogSection({
             <CloseIcon size={14} />
           </button>
         </div>
+      </div>
+
+      <div className="mb-4 border-b border-[#E2E8F0] pb-4">
+        <label htmlFor="filter-subcategory" className="mb-1.5 block text-[0.76rem] font-medium text-[#475569]">
+          Sub-Category
+        </label>
+        <select
+          id="filter-subcategory"
+          value={filters.sub || ""}
+          onChange={(e) => onChangeFilter("sub", e.target.value)}
+          className="h-10 w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-base text-[#0B1929] focus:border-[#1749AD] focus:outline-none sm:h-9 sm:text-[0.84rem]"
+        >
+          <option value="">All Sub-Categories</option>
+          {BROWSE_CATEGORIES.filter((c) => c.subcategories?.length).map((cat) => (
+            <optgroup key={cat.id} label={cat.name}>
+              {cat.subcategories.map((sub) => (
+                <option key={sub.id} value={sub.id}>
+                  {sub.name}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
       </div>
 
       <div className="mb-4 border-b border-[#E2E8F0] pb-4">

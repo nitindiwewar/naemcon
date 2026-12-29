@@ -1,5 +1,4 @@
 import React from "react";
-import { BrandMark } from "./Icons.jsx";
 import { CONTACT_CONFIG } from "../data/contact.js";
 
 export function Footer({ categories, onNavigate }) {
@@ -17,17 +16,23 @@ export function Footer({ categories, onNavigate }) {
             href="/"
             onClick={(e) => go(e, "/")}
             className="inline-flex items-center gap-2.5"
-            aria-label="NAEMCON Semiconductors home"
+            aria-label="NAEMCON Semiconductor Distributor home"
           >
-            <BrandMark size={28} inverse={false} />
-            <span className="flex flex-col leading-none">
-              <strong className="text-[1.02rem] font-semibold tracking-[0.06em] text-[#0B1929]">
-                NAEMCON
-              </strong>
-              <small className="mt-0.5 text-[0.54rem] font-medium uppercase tracking-[0.22em] text-[#64748B]">
-                Semiconductors
-              </small>
-            </span>
+            <img
+              src="/images/naemcon-mark.png"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              aria-hidden="true"
+              className="block h-10 w-auto shrink-0 object-contain"
+            />
+            <img
+              src="/images/naemcon-wordmark.png"
+              alt="NAEMCON Semiconductor Distributor"
+              loading="lazy"
+              decoding="async"
+              className="block h-[27px] w-auto shrink-0 object-contain"
+            />
           </a>
           <p className="mt-4 max-w-[34ch] text-[0.86rem] leading-[1.6] text-[#475569]">
             Semiconductor and electronic component catalog covering compute, power, RF, memory,
