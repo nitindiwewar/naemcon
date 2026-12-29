@@ -168,31 +168,21 @@ export function ContactPage({ onNavigate }) {
 
   return (
     <div className="bg-white pt-[68px]">
-      {/* Contact Hero */}
-      <section className="border-b border-[#E2E8F0] bg-[#F7F9FC] py-6 md:py-8">
+      {/* Compact Contact Header */}
+      <section className="bg-white pb-3 pt-5 md:pb-4 md:pt-6">
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumb" className="mb-2 text-[0.78rem] text-[#64748B]">
-            <a href="/" onClick={(e) => go(e, "/")} className="hover:text-[#1749AD]">
-              Home
-            </a>
-            <span className="mx-2 text-[#CBD5E1]">/</span>
-            <span className="text-[#0B1929]">Contact Us</span>
-          </nav>
-
-          <div className="max-w-[58ch]">
-            <h1 className="m-0 text-[clamp(2rem,3.6vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#0B1929]">
-              Let&apos;s Connect
-            </h1>
-            <p className="m-0 mt-2 text-[0.95rem] leading-[1.55] text-[#475569]">
-              Get in touch with our team for semiconductor component inquiries, product
-              information, and quote requests.
-            </p>
-          </div>
+          <h1 className="m-0 text-[clamp(1.65rem,2.8vw,2.2rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[#0B1929]">
+            Let&apos;s Connect
+          </h1>
+          <p className="m-0 mt-1 text-[0.9rem] leading-[1.5] text-[#475569]">
+            Get in touch with our team for semiconductor component inquiries, product information,
+            and quote requests.
+          </p>
         </div>
       </section>
 
       {/* Contact Information + Inquiry Form */}
-      <section className="border-b border-[#E2E8F0] py-8 md:py-10">
+      <section className="border-b border-[#E2E8F0] pb-8 pt-3 md:pb-10 md:pt-4">
         <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
           {/* Structured Contact Information Panel */}
           <div className="space-y-6 lg:col-span-5">
@@ -508,7 +498,7 @@ export function ContactPage({ onNavigate }) {
       </section>
 
       {/* Full-Width Google Maps Section (verified office location only) */}
-      <section className="overflow-x-clip bg-[#F7F9FC] py-10 md:py-16" aria-labelledby="map-heading">
+      <section className="overflow-x-clip bg-[#F7F9FC] py-8 md:py-10" aria-labelledby="map-heading">
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
