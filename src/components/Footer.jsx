@@ -43,7 +43,7 @@ export function Footer({ categories, onNavigate }) {
             onClick={(e) => go(e, "/request-quote")}
             className="btn-soft mt-5 inline-flex h-9 items-center rounded-lg bg-[#1749AD] px-4 text-[0.8rem] font-medium text-white hover:bg-[#123B8C]"
           >
-            Request a Quote
+            RFQ Form
           </a>
         </div>
 

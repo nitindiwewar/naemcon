@@ -42,9 +42,8 @@ export function ManufacturersPage({
               <h1 className="m-0 text-[clamp(1.75rem,3vw,2.35rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[#0B1929]">
                 Manufacturers
               </h1>
-              <p className="m-0 mt-1.5 text-[0.92rem] leading-[1.55] text-[#475569]">
-                Reference manufacturer profiles listed in the catalog. Select any manufacturer to
-                view its associated components.
+              <p className="m-0 mt-1 text-[0.9rem] leading-[1.5] text-[#475569]">
+                Select a manufacturer to browse its components.
               </p>
             </div>
 

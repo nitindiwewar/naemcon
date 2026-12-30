@@ -83,29 +83,29 @@ function paintIhsCanvases(colorCanvas, roughCanvas, bumpCanvas) {
   const rand = createRng(4207);
 
   const baseGrad = ctx.createLinearGradient(0, 0, size, size);
-  baseGrad.addColorStop(0, "#E8EDF3");
-  baseGrad.addColorStop(0.32, "#D2D9E2");
-  baseGrad.addColorStop(0.55, "#C3CCD7");
-  baseGrad.addColorStop(0.82, "#D6DDE6");
-  baseGrad.addColorStop(1, "#EDF0F4");
+  baseGrad.addColorStop(0, "#434E5C");
+  baseGrad.addColorStop(0.32, "#2A3340");
+  baseGrad.addColorStop(0.55, "#1C232D");
+  baseGrad.addColorStop(0.82, "#2F3947");
+  baseGrad.addColorStop(1, "#4A5564");
   ctx.fillStyle = baseGrad;
   ctx.fillRect(0, 0, size, size);
 
-  rctx.fillStyle = "#484848";
+  rctx.fillStyle = "#525252";
   rctx.fillRect(0, 0, size, size);
   bctx.fillStyle = "#808080";
   bctx.fillRect(0, 0, size, size);
 
   for (let y = 0; y < size; y += 2) {
     const streak = rand();
-    const alpha = 0.015 + streak * 0.048;
+    const alpha = 0.02 + streak * 0.055;
     ctx.fillStyle =
       streak > 0.5
-        ? `rgba(255,255,255,${alpha})`
-        : `rgba(55,65,81,${alpha * 0.7})`;
+        ? `rgba(226,232,240,${alpha})`
+        : `rgba(2,6,23,${alpha * 0.95})`;
     ctx.fillRect(0, y, size, 1.5);
 
-    const rv = Math.floor(58 + streak * 34);
+    const rv = Math.floor(62 + streak * 38);
     rctx.fillStyle = `rgb(${rv},${rv},${rv})`;
     rctx.fillRect(0, y, size, 1.5);
 
@@ -122,17 +122,17 @@ function paintIhsCanvases(colorCanvas, roughCanvas, bumpCanvas) {
     size * 0.5,
     size * 0.72
   );
-  radial.addColorStop(0, "rgba(255,255,255,0.22)");
+  radial.addColorStop(0, "rgba(255,255,255,0.16)");
   radial.addColorStop(0.6, "rgba(255,255,255,0)");
-  radial.addColorStop(1, "rgba(30,41,59,0.13)");
+  radial.addColorStop(1, "rgba(0,0,0,0.32)");
   ctx.fillStyle = radial;
   ctx.fillRect(0, 0, size, size);
 
-  ctx.strokeStyle = "rgba(100,116,139,0.24)";
+  ctx.strokeStyle = "rgba(203,213,225,0.22)";
   ctx.lineWidth = 4;
   ctx.strokeRect(72, 72, size - 144, size - 144);
 
-  const drawMark = (targetCtx, mainFill, subFill) => {
+  const drawMark = (targetCtx, mainFill, subFill, accentFill) => {
     targetCtx.textAlign = "center";
     targetCtx.textBaseline = "middle";
     targetCtx.fillStyle = mainFill;
@@ -143,7 +143,7 @@ function paintIhsCanvases(colorCanvas, roughCanvas, bumpCanvas) {
     targetCtx.font = "500 56px 'IBM Plex Mono', Consolas, ui-monospace, monospace";
     targetCtx.fillText("SEMICONDUCTORS", size / 2, size / 2 + 102);
 
-    targetCtx.fillStyle = subFill;
+    targetCtx.fillStyle = accentFill;
     targetCtx.beginPath();
     targetCtx.moveTo(118, 118);
     targetCtx.lineTo(176, 118);
@@ -152,9 +152,9 @@ function paintIhsCanvases(colorCanvas, roughCanvas, bumpCanvas) {
     targetCtx.fill();
   };
 
-  drawMark(ctx, "rgba(42, 54, 70, 0.88)", "rgba(66, 80, 98, 0.76)");
-  drawMark(rctx, "#CBCBCB", "#B8B8B8");
-  drawMark(bctx, "#4A4A4A", "#585858");
+  drawMark(ctx, "rgba(241, 245, 249, 0.92)", "rgba(218, 180, 88, 0.9)", "rgba(218, 180, 88, 0.9)");
+  drawMark(rctx, "#C2C2C2", "#B0B0B0", "#B0B0B0");
+  drawMark(bctx, "#4A4A4A", "#585858", "#585858");
 }
 
 function makeNickelIhsTextures() {
@@ -201,9 +201,9 @@ function makeTimTexture() {
   const rand = createRng(9123);
 
   const g = ctx.createLinearGradient(0, 0, size, size);
-  g.addColorStop(0, "#B8C4D4");
-  g.addColorStop(0.5, "#8E9DB0");
-  g.addColorStop(1, "#A8B6C8");
+  g.addColorStop(0, "#4B5563");
+  g.addColorStop(0.5, "#222933");
+  g.addColorStop(1, "#374151");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
 
@@ -213,14 +213,14 @@ function makeTimTexture() {
     const y = rand() * size;
     const r = 1 + rand() * 3.5;
     ctx.fillStyle =
-      rand() > 0.5 ? "rgba(255,255,255,0.14)" : "rgba(30,41,59,0.14)";
+      rand() > 0.5 ? "rgba(226,232,240,0.12)" : "rgba(0,0,0,0.28)";
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   }
 
   // Subtle recessed metallic border
-  ctx.strokeStyle = "rgba(255,255,255,0.45)";
+  ctx.strokeStyle = "rgba(148,163,184,0.35)";
   ctx.lineWidth = 4;
   ctx.strokeRect(18, 18, size - 36, size - 36);
 
@@ -306,13 +306,13 @@ function makePcbTextures() {
   const ctx = c.getContext("2d");
 
   const grad = ctx.createLinearGradient(0, 0, size, size);
-  grad.addColorStop(0, "#164659");
-  grad.addColorStop(0.5, "#0E3141");
-  grad.addColorStop(1, "#081F2B");
+  grad.addColorStop(0, "#1E2936");
+  grad.addColorStop(0.5, "#111722");
+  grad.addColorStop(1, "#080C12");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
-  ctx.strokeStyle = "rgba(180,220,240,0.045)";
+  ctx.strokeStyle = "rgba(148,163,184,0.06)";
   ctx.lineWidth = 1;
   for (let i = 0; i < size; i += 6) {
     ctx.beginPath();
@@ -325,7 +325,7 @@ function makePcbTextures() {
     ctx.stroke();
   }
 
-  ctx.strokeStyle = "rgba(86, 152, 178, 0.42)";
+  ctx.strokeStyle = "rgba(180, 152, 92, 0.34)";
   ctx.lineWidth = 1.6;
   for (let i = 0; i < 28; i++) {
     const p = 110 + i * 29;
@@ -385,10 +385,10 @@ function makePcbTextures() {
   edgeC.width = 256;
   edgeC.height = 64;
   const ectx = edgeC.getContext("2d");
-  ectx.fillStyle = "#163542";
+  ectx.fillStyle = "#121720";
   ectx.fillRect(0, 0, 256, 64);
   [8, 18, 28, 38, 48, 56].forEach((sy, idx) => {
-    ectx.fillStyle = idx % 2 === 0 ? "#9C844A" : "#0D242E";
+    ectx.fillStyle = idx % 2 === 0 ? "#B5944D" : "#090C11";
     ectx.fillRect(0, sy, 256, idx % 2 === 0 ? 3 : 4);
   });
   ectx.fillStyle = "#C7A65B";
@@ -497,7 +497,7 @@ export function Processor3D({
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.04;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -511,7 +511,7 @@ export function Processor3D({
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.035);
     scene.environment = envTarget.texture;
-    scene.environmentIntensity = 1.25;
+    scene.environmentIntensity = 0.95;
 
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 45);
 
@@ -572,34 +572,34 @@ export function Processor3D({
     root.rotation.y = Math.PI / 4;
     scene.add(root);
 
-    // Physically based materials
+    // Physically based materials (dark gunmetal black-nickel IHS + obsidian PCB + gold BGA)
     const nickelMat = new THREE.MeshStandardMaterial({
-      color: 0xd2d9e2,
-      metalness: 0.94,
-      roughness: 0.23,
+      color: 0x353f4e,
+      metalness: 0.92,
+      roughness: 0.28,
     });
     const lidFaceMat = new THREE.MeshStandardMaterial({
       map: lidColor,
       roughnessMap: lidRough,
       bumpMap: lidBump,
-      bumpScale: 0.008,
-      metalness: 0.9,
-      roughness: 0.94,
+      bumpScale: 0.009,
+      metalness: 0.88,
+      roughness: 0.92,
     });
     const epoxyMat = new THREE.MeshStandardMaterial({
-      color: 0x16191e,
-      metalness: 0.05,
-      roughness: 0.85,
+      color: 0x0b0e13,
+      metalness: 0.06,
+      roughness: 0.88,
     });
     const timMat = new THREE.MeshStandardMaterial({
       map: timTex,
-      metalness: 0.78,
-      roughness: 0.34,
-    });
-    const timEdgeMat = new THREE.MeshStandardMaterial({
-      color: 0x8a99ad,
       metalness: 0.72,
       roughness: 0.38,
+    });
+    const timEdgeMat = new THREE.MeshStandardMaterial({
+      color: 0x202731,
+      metalness: 0.68,
+      roughness: 0.42,
     });
     const pcbSideMat = new THREE.MeshStandardMaterial({
       map: pcbEdge,
@@ -622,7 +622,7 @@ export function Processor3D({
       roughness: 0.16,
     });
     const siliconEdgeMat = new THREE.MeshStandardMaterial({
-      color: 0x1e293b,
+      color: 0x0d1219,
       metalness: 0.95,
       roughness: 0.18,
     });

@@ -240,7 +240,7 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
             onClick={(e) => handleNav(e, "/request-quote")}
             className="btn-soft inline-flex h-10 items-center rounded-lg bg-[#1749AD] px-5 text-[0.84rem] font-medium text-white shadow-[0_2px_10px_rgba(23,73,173,0.18)] hover:bg-[#123B8C]"
           >
-            Request a Quote
+            RFQ Form
           </a>
         </div>
 
@@ -533,7 +533,7 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
             onClick={(e) => handleNav(e, "/request-quote")}
             className="btn-soft mt-4 inline-flex h-12 items-center justify-center rounded-lg bg-[#1749AD] px-5 text-[0.92rem] font-medium text-white hover:bg-[#123B8C]"
           >
-            Request a Quote
+            RFQ Form
           </a>
         </nav>
       )}

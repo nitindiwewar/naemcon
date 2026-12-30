@@ -313,7 +313,7 @@ export function AboutPage({ categories = [], onNavigate }) {
                 onClick={(e) => go(e, "/request-quote")}
                 className="btn-soft group inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-[#1749AD] px-5 text-[0.86rem] font-medium text-white hover:bg-[#123B8C]"
               >
-                <span>Request a Quote</span>
+                <span>RFQ Form</span>
                 <ArrowRightIcon size={14} className="arrow-nudge" />
               </a>
             </div>

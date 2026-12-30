@@ -25,10 +25,10 @@ export function ManufacturerMarquee({ manufacturers, onNavigate }) {
             href={href}
             tabIndex={suffix === "b" || idx >= manufacturers.length ? -1 : 0}
             onClick={(e) => go(e, href)}
-            className="group inline-flex min-h-[60px] shrink-0 items-center justify-center px-1 py-2 opacity-95 transition-all duration-250 hover:scale-[1.04] hover:opacity-100 focus-visible:opacity-100"
+            className="group inline-flex min-h-[60px] shrink-0 items-center justify-center px-1 py-2 opacity-95 transition-transform duration-250 hover:scale-[1.04] hover:opacity-100 focus-visible:opacity-100"
             aria-label={`Browse ${mfr.name} components`}
           >
-            <ManufacturerLogo manufacturer={mfr} variant="marquee" theme="dark" />
+            <ManufacturerLogo manufacturer={mfr} variant="marquee" theme="light" />
           </a>
         );
       })}
@@ -64,15 +64,15 @@ export function ManufacturerMarquee({ manufacturers, onNavigate }) {
         </a>
       </div>
 
-      {/* Solid black strip ONLY behind the scrolling logos for sharp contrast */}
-      <div className="manufacturer-marquee-wrap relative w-full overflow-hidden bg-black py-7 md:py-9">
+      {/* Pure white background — only the logos carry color */}
+      <div className="manufacturer-marquee-wrap relative w-full overflow-hidden bg-white py-6 md:py-8">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-black to-transparent sm:w-24"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent sm:w-24"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-black to-transparent sm:w-24"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-white to-transparent sm:w-24"
         />
 
         <div className="manufacturer-marquee-track flex w-max items-center">
@@ -82,7 +82,7 @@ export function ManufacturerMarquee({ manufacturers, onNavigate }) {
       </div>
 
       {/* Accessible static fallback shown only for prefers-reduced-motion */}
-      <div className="manufacturer-marquee-reduced hidden w-full flex-wrap items-center justify-center gap-x-12 gap-y-6 bg-black px-4 py-7 sm:px-6 md:py-9 lg:px-8">
+      <div className="manufacturer-marquee-reduced hidden w-full flex-wrap items-center justify-center gap-x-12 gap-y-6 bg-white px-4 py-6 sm:px-6 md:py-8 lg:px-8">
         {manufacturers.map((mfr) => {
           const href = `/products?manufacturer=${encodeURIComponent(mfr.id)}`;
           return (
@@ -92,7 +92,7 @@ export function ManufacturerMarquee({ manufacturers, onNavigate }) {
               onClick={(e) => go(e, href)}
               className="group inline-flex min-h-[56px] items-center justify-center px-2 py-2 opacity-95 transition-opacity hover:opacity-100"
             >
-              <ManufacturerLogo manufacturer={mfr} variant="marquee" theme="dark" />
+              <ManufacturerLogo manufacturer={mfr} variant="marquee" theme="light" />
             </a>
           );
         })}

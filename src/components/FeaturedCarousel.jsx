@@ -223,7 +223,7 @@ export function FeaturedCarousel({ products, categoryMap = {}, onNavigate }) {
                   onClick={(e) => go(e, `/request-quote?part=${encodeURIComponent(current.id)}`)}
                   className="text-[0.84rem] font-bold text-gold-text hover:text-navy hover:underline"
                 >
-                  Request Quote →
+                  RFQ Form →
                 </a>
               </div>
             </div>

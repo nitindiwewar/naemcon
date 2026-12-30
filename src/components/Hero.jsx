@@ -405,8 +405,8 @@ export function Hero({ onNavigate }) {
                     lineRefs.current[ann.id] = el;
                   }}
                   fill="none"
-                  stroke="#64748B"
-                  strokeOpacity="0.65"
+                  stroke="#475569"
+                  strokeOpacity="0.82"
                   strokeWidth="1"
                   style={{ opacity: 0 }}
                 />

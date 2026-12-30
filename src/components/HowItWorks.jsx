@@ -10,7 +10,7 @@ const STEPS = [
   },
   {
     step: "02",
-    title: "Request a Quote",
+    title: "RFQ Form",
     description:
       "Submit the required part numbers, quantities, and contact details.",
     icon: "quote",

@@ -8,7 +8,7 @@ const QUICK_PAGES = [
   { id: "page-apps", title: "Applications Hub", subtitle: "Interactive system block diagrams", path: "/applications", group: "Pages" },
   { id: "page-tools", title: "Engineering Tools", subtitle: "Power loss, ADC, RC & cost calculators", path: "/tools", group: "Pages" },
   { id: "page-mfr", title: "Manufacturers", subtitle: "Supplier profiles & process focus", path: "/manufacturers", group: "Pages" },
-  { id: "page-rfq", title: "Request Quote", subtitle: "BOM CSV upload & local RFQ drafting", path: "/request-quote", group: "Pages" },
+  { id: "page-rfq", title: "RFQ Form", subtitle: "Submit part numbers and quantities", path: "/request-quote", group: "Pages" },
 ];
 
 export function CommandPalette({

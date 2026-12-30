@@ -94,7 +94,7 @@ export function ProductCard({
               onClick={(e) => go(e, quotePath)}
               className="btn-soft inline-flex h-8 w-full shrink-0 items-center justify-center rounded-lg bg-[#1749AD] px-2.5 text-[0.72rem] font-medium text-white hover:bg-[#123B8C] sm:w-auto sm:px-3.5 sm:text-[0.76rem]"
             >
-              Request Quote
+              RFQ Form
             </a>
           )}
         </div>

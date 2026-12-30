@@ -213,7 +213,7 @@ export default function App() {
       title = PAGE_META[path].title;
       desc = PAGE_META[path].description;
     } else if (path === "/request-quote") {
-      title = "Request a Quote — NAEMCON Semiconductors";
+      title = "RFQ Form — NAEMCON Semiconductors";
     }
     document.title = title;
     const metaDesc = document.querySelector('meta[name="description"]');

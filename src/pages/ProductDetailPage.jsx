@@ -203,7 +203,7 @@ export function ProductDetailPage({
                 onClick={(e) => go(e, `/request-quote?part=${encodeURIComponent(product.id)}`)}
                 className="btn-soft group inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#1749AD] px-5 py-2.5 text-[0.84rem] font-medium text-white hover:bg-[#123B8C]"
               >
-                <span>Request Quote</span>
+                <span>RFQ Form</span>
                 <ArrowRightIcon size={14} className="arrow-nudge" />
               </a>
             </div>
@@ -349,7 +349,7 @@ export function ProductDetailPage({
                         <span className="tabular-mono text-gold-text">{product.partNumber}</span>
                       </h3>
                       <p className="m-0 mt-1 text-[0.82rem] text-ink-secondary">
-                        Opens the Request Quote form with this part pre-selected locally.
+                        Opens the RFQ Form with this part pre-selected.
                       </p>
                     </div>
                     <a

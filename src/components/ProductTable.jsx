@@ -81,7 +81,7 @@ export function ProductTable({
                       onClick={(e) => go(e, quotePath)}
                       className="rounded-md bg-[#1749AD] px-2.5 py-1 text-[0.74rem] font-medium text-white hover:bg-[#123B8C]"
                     >
-                      Quote
+                      RFQ Form
                     </a>
                   </div>
                 </td>

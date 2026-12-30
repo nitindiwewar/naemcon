@@ -289,7 +289,7 @@ export function ContactPage({ onNavigate }) {
                   onClick={(e) => go(e, "/request-quote")}
                   className="group mt-2.5 inline-flex items-center gap-1.5 text-[0.88rem] font-semibold text-[#1749AD] hover:text-[#123B8C]"
                 >
-                  <span>Open Request a Quote</span>
+                  <span>Open RFQ Form</span>
                   <ArrowRightIcon size={14} className="arrow-nudge" />
                 </a>
               </div>
