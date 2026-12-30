@@ -341,6 +341,21 @@
 }
 
 /* Expandable category strips (vertical stack on mobile, side-by-side strips on lg+) */
+.category-scroll-track {
+  position: relative;
+  height: calc(min(100vh - 68px, 820px) + 700px);
+  height: calc(min(100svh - 68px, 820px) + 700px);
+}
+
+.category-scroll-stage {
+  position: sticky;
+  top: 68px;
+  display: flex;
+  flex-direction: column;
+  height: min(100vh - 68px, 820px);
+  height: min(100svh - 68px, 820px);
+}
+
 .category-strip {
   flex: 1 1 0%;
   min-width: 0;
@@ -353,6 +368,16 @@
 }
 
 @media (min-width: 1024px) {
+  .category-scroll-track {
+    height: auto;
+  }
+
+  .category-scroll-stage {
+    position: static;
+    display: block;
+    height: auto;
+  }
+
   .category-strip[data-active="true"] {
     flex-grow: 2.85;
   }

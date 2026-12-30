@@ -17,6 +17,7 @@ export function ManufacturersPage({ onNavigate }) {
     ? LINE_CARD_BRANDS.filter(
         (b) =>
           b.name.toLowerCase().includes(trimmed) ||
+          (b.description || "").toLowerCase().includes(trimmed) ||
           (b.tags || []).some((t) => t.toLowerCase().includes(trimmed))
       )
     : LINE_CARD_BRANDS;
@@ -110,6 +111,12 @@ export function ManufacturersPage({ onNavigate }) {
                     className={`block max-h-[36px] w-auto max-w-[210px] object-contain object-left ${spotlight.spotlightClass}`}
                   />
                 </div>
+
+                {spotlight.description && (
+                  <p className="m-0 mb-4 line-clamp-2 max-w-[40ch] text-[0.82rem] leading-[1.52] text-[#475569]">
+                    {spotlight.description}
+                  </p>
+                )}
 
                 <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
                   <div className="flex flex-wrap items-center gap-1.5">

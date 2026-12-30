@@ -10,7 +10,7 @@ export function ManufacturersSection({ brands = [], onSelectBrand }) {
           </div>
         ) : (
           <div
-            className="grid grid-cols-2 border-t border-[#E2E8F0] sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
+            className="grid grid-cols-1 border-t border-[#E2E8F0] sm:grid-cols-2 lg:grid-cols-3"
             role="list"
             aria-label="Manufacturers line card"
           >
@@ -22,15 +22,22 @@ export function ManufacturersSection({ brands = [], onSelectBrand }) {
                 title={brand.name}
                 aria-label={`Inquire about ${brand.name} components`}
                 onClick={() => onSelectBrand(brand.name)}
-                className="group flex min-h-[112px] w-full min-w-0 items-center justify-center border-b border-[#E2E8F0] bg-white px-4 py-6 transition-colors duration-200 hover:bg-[#F7F9FC] sm:min-h-[126px] sm:px-6"
+                className="group flex w-full min-w-0 flex-col items-center justify-center border-b border-[#E2E8F0] bg-white px-5 py-7 text-center transition-colors duration-200 hover:bg-[#F7F9FC] sm:px-7 sm:py-8"
               >
-                <img
-                  src={brand.logoSrc}
-                  alt={brand.name}
-                  loading="lazy"
-                  decoding="async"
-                  className={`block w-auto max-w-full object-contain transition-transform duration-200 group-hover:scale-[1.06] ${brand.gridClass}`}
-                />
+                <div className="flex h-11 w-full items-center justify-center">
+                  <img
+                    src={brand.logoSrc}
+                    alt={brand.name}
+                    loading="lazy"
+                    decoding="async"
+                    className={`block w-auto max-w-full object-contain transition-transform duration-200 group-hover:scale-[1.06] ${brand.gridClass}`}
+                  />
+                </div>
+                {brand.description && (
+                  <p className="m-0 mt-3.5 line-clamp-2 max-w-[38ch] text-[0.82rem] leading-[1.5] text-[#64748B]">
+                    {brand.description}
+                  </p>
+                )}
               </button>
             ))}
           </div>

@@ -15,6 +15,8 @@ export const LINE_CARD_BRANDS = [
     spotlightClass: "h-7 sm:h-8",
     origin: "Japan · 1875",
     tags: ["IGBTs & FETs", "Memory"],
+    description:
+      "Power semiconductors including IGBTs, MOSFETs, and memory devices for industrial use.",
   },
   {
     id: "texas-instruments",
@@ -25,6 +27,8 @@ export const LINE_CARD_BRANDS = [
     spotlightClass: "h-10 sm:h-11",
     origin: "USA · 1930",
     tags: ["Analog ICs", "Embedded MCUs"],
+    description:
+      "Analog ICs, signal-chain devices, power management, and embedded microcontrollers.",
   },
   {
     id: "nxp",
@@ -35,6 +39,8 @@ export const LINE_CARD_BRANDS = [
     spotlightClass: "h-10 sm:h-11",
     origin: "Netherlands · 2006",
     tags: ["Automotive MCUs", "RF & NFC"],
+    description:
+      "Automotive microcontrollers, NFC, secure ID, and RF solutions for connected systems.",
   },
   {
     id: "avago-technologies",
@@ -45,6 +51,8 @@ export const LINE_CARD_BRANDS = [
     spotlightClass: "h-9 sm:h-10",
     origin: "USA / SG · 1961",
     tags: ["Optocouplers", "Gate Drivers"],
+    description:
+      "Optocouplers, isolated gate drivers, and analog interface ICs for power and telecom.",
   },
   {
     id: "dallas-semiconductor",
@@ -55,6 +63,8 @@ export const LINE_CARD_BRANDS = [
     spotlightClass: "h-7 sm:h-8",
     origin: "USA · 1984",
     tags: ["RTC & Timers", "1-Wire ICs"],
+    description:
+      "Real-time clocks, precision timers, thermal sensors, and 1-Wire interface components.",
   },
   {
     id: "rockwell",
@@ -65,6 +75,8 @@ export const LINE_CARD_BRANDS = [
     spotlightClass: "h-9 sm:h-10",
     origin: "USA · 1903",
     tags: ["Modem & DSP ICs", "Control ICs"],
+    description:
+      "Modem, DSP, and control integrated circuits used in industrial and telecom equipment.",
   },
   {
     id: "winbond",
@@ -75,6 +87,8 @@ export const LINE_CARD_BRANDS = [
     spotlightClass: "h-6 sm:h-7",
     origin: "Taiwan · 1987",
     tags: ["NOR / NAND Flash", "Specialty DRAM"],
+    description:
+      "Specialty DRAM, serial NOR flash, and NAND memory for industrial and embedded builds.",
   },
   {
     id: "fairchild-semiconductor",
@@ -85,6 +99,8 @@ export const LINE_CARD_BRANDS = [
     spotlightClass: "h-9 sm:h-10",
     origin: "USA · 1957",
     tags: ["Power MOSFETs", "Analog ICs"],
+    description:
+      "Power MOSFETs, discrete switching devices, and analog ICs for power conversion.",
   },
   {
     id: "fujitsu",
@@ -95,6 +111,8 @@ export const LINE_CARD_BRANDS = [
     spotlightClass: "h-11 sm:h-12",
     origin: "Japan · 1935",
     tags: ["Microcontrollers", "Logic ICs"],
+    description:
+      "Microcontrollers, standard logic ICs, and semiconductor parts for commercial systems.",
   },
 ];
 
