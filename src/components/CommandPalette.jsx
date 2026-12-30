@@ -7,7 +7,8 @@ const QUICK_PAGES = [
   { id: "page-products", title: "Products Catalog", subtitle: "Browse all reference components", path: "/products", group: "Pages" },
   { id: "page-apps", title: "Applications Hub", subtitle: "Interactive system block diagrams", path: "/applications", group: "Pages" },
   { id: "page-tools", title: "Engineering Tools", subtitle: "Power loss, ADC, RC & cost calculators", path: "/tools", group: "Pages" },
-  { id: "page-mfr", title: "Manufacturers", subtitle: "Supplier profiles & process focus", path: "/manufacturers", group: "Pages" },
+  { id: "page-mfr", title: "Manufacturers", subtitle: "Line card brands & logo directory", path: "/manufacturers", group: "Pages" },
+  { id: "page-ai", title: "Datasheet AI", subtitle: "Ask verified specs for any part number", path: "/datasheet-ai", group: "Pages" },
   { id: "page-rfq", title: "RFQ Form", subtitle: "Submit part numbers and quantities", path: "/request-quote", group: "Pages" },
 ];
 

@@ -68,6 +68,11 @@ export function Footer({ categories, onNavigate }) {
               </a>
             </li>
             <li>
+              <a href="/datasheet-ai" onClick={(e) => go(e, "/datasheet-ai")} className="text-[#475569] hover:text-[#1749AD]">
+                Datasheet AI
+              </a>
+            </li>
+            <li>
               <a href="/about" onClick={(e) => go(e, "/about")} className="text-[#475569] hover:text-[#1749AD]">
                 About Us
               </a>

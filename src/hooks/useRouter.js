@@ -6,6 +6,7 @@ const STATIC_PATHS = new Set([
   "/applications",
   "/tools",
   "/manufacturers",
+  "/datasheet-ai",
   "/about",
   "/contact",
   "/request-quote",

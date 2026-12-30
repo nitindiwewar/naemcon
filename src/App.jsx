@@ -19,6 +19,7 @@ import { Footer } from "./components/Footer.jsx";
 import { CommandPalette } from "./components/CommandPalette.jsx";
 import { RequestQuoteModal } from "./components/RequestQuoteModal.jsx";
 import { FloatingWhatsApp } from "./components/FloatingWhatsApp.jsx";
+import { DatasheetAiPage } from "./pages/DatasheetAiPage.jsx";
 import { HomePage } from "./pages/HomePage.jsx";
 import { ProductsPage } from "./pages/ProductsPage.jsx";
 import { ProductDetailPage } from "./pages/ProductDetailPage.jsx";
@@ -54,6 +55,11 @@ const PAGE_META = {
   "/manufacturers": {
     title: "Manufacturers — NAEMCON Semiconductors",
     description: "Explore reference manufacturer profiles listed in the NAEMCON catalog.",
+  },
+  "/datasheet-ai": {
+    title: "Datasheet AI Assistant — NAEMCON Semiconductors",
+    description:
+      "Ask a part number any question — package, voltage, lifecycle, or applications — grounded strictly in the NAEMCON catalog database.",
   },
   "/about": {
     title: "About Us — NAEMCON Semiconductors",
@@ -377,6 +383,13 @@ export default function App() {
           manufacturer={manufacturer}
           relatedProducts={relatedProducts}
           onNavigate={handleAppNavigate}
+          onOpenAssistant={() =>
+            handleAppNavigate(
+              activeProduct
+                ? `/datasheet-ai?part=${encodeURIComponent(activeProduct.partNumber)}`
+                : "/datasheet-ai"
+            )
+          }
         />
       );
     }
@@ -403,6 +416,17 @@ export default function App() {
           manufacturerCounts={manufacturerCounts}
           activeManufacturer={filters.manufacturer}
           onViewManufacturerProducts={handleViewManufacturerProducts}
+          onNavigate={handleAppNavigate}
+        />
+      );
+    }
+
+    if (path === "/datasheet-ai") {
+      const params = new URLSearchParams(search || "");
+      return (
+        <DatasheetAiPage
+          products={PRODUCTS}
+          initialPart={params.get("part") || ""}
           onNavigate={handleAppNavigate}
         />
       );

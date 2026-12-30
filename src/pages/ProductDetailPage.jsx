@@ -17,6 +17,7 @@ export function ProductDetailPage({
   manufacturer,
   relatedProducts,
   onNavigate,
+  onOpenAssistant,
 }) {
   const [activeTab, setActiveTab] = useState("overview");
   const [copiedField, setCopiedField] = useState("");
@@ -198,6 +199,15 @@ export function ProductDetailPage({
               >
                 Print / PDF Summary
               </button>
+              {onOpenAssistant && (
+                <button
+                  type="button"
+                  onClick={onOpenAssistant}
+                  className="btn-soft rounded-full border border-[#CBD8EA] bg-[#EDF3FA] px-4 py-2 text-[0.82rem] font-semibold text-[#1749AD] hover:bg-[#1749AD] hover:text-white"
+                >
+                  Ask Datasheet AI
+                </button>
+              )}
               <a
                 href={`/request-quote?part=${encodeURIComponent(product.id)}`}
                 onClick={(e) => go(e, `/request-quote?part=${encodeURIComponent(product.id)}`)}

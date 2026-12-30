@@ -119,6 +119,7 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
     { href: "/", label: "Home" },
     { href: "/products", label: "Products", hasMenu: true },
     { href: "/manufacturers", label: "Manufacturers" },
+    { href: "/datasheet-ai", label: "Datasheet AI" },
     { href: "/about", label: "About Us" },
     { href: "/contact", label: "Contact Us" },
   ];
@@ -159,8 +160,8 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
         </a>
 
         {/* Desktop nav */}
-        <div className="hidden h-full items-center gap-7 lg:flex">
-          <nav className="flex h-full items-center gap-7" aria-label="Primary navigation">
+        <div className="hidden h-full items-center gap-5 lg:flex xl:gap-7">
+          <nav className="flex h-full items-center gap-5 xl:gap-7" aria-label="Primary navigation">
             {navItems.map((item) => {
               const active = item.hasMenu
                 ? isProductsActive || productsOpen
@@ -238,7 +239,7 @@ export function Header({ currentPath, onNavigate, onMenuToggle }) {
           <a
             href="/request-quote"
             onClick={(e) => handleNav(e, "/request-quote")}
-            className="btn-soft inline-flex h-10 items-center rounded-lg bg-[#1749AD] px-5 text-[0.84rem] font-medium text-white shadow-[0_2px_10px_rgba(23,73,173,0.18)] hover:bg-[#123B8C]"
+            className="btn-soft inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-lg bg-[#1749AD] px-5 text-[0.84rem] font-medium text-white shadow-[0_2px_10px_rgba(23,73,173,0.18)] hover:bg-[#123B8C]"
           >
             RFQ Form
           </a>
