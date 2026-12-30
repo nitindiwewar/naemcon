@@ -36,6 +36,7 @@ const INITIAL_FILTERS = {
   pkg: "all",
   family: "",
   sub: "",
+  brand: "",
   sort: "featured",
 };
 
@@ -81,6 +82,7 @@ function parseFiltersFromSearch(searchString) {
   const q = params.get("q");
   const family = params.get("family") || "";
   const sub = params.get("sub") || "";
+  const brand = params.get("brand") || "";
   return {
     ...INITIAL_FILTERS,
     category: category && CATEGORIES.some((c) => c.id === category) ? category : "all",
@@ -91,6 +93,7 @@ function parseFiltersFromSearch(searchString) {
     search: q || "",
     family,
     sub,
+    brand,
   };
 }
 
@@ -103,6 +106,7 @@ function buildProductsUrl(filters) {
   if (filters.search.trim()) params.set("q", filters.search.trim());
   if (filters.family) params.set("family", filters.family);
   if (filters.sub) params.set("sub", filters.sub);
+  if (filters.brand) params.set("brand", filters.brand);
   const qs = params.toString();
   return qs ? `/products?${qs}` : "/products";
 }
@@ -226,6 +230,7 @@ export default function App() {
   const activeSub = useMemo(() => findSubcategoryById(filters.sub), [filters.sub]);
 
   const filteredProducts = useMemo(() => {
+    if (filters.brand) return [];
     if (activeSub && !activeSub.catalogCategory) return [];
     if (!activeSub && filters.family) return [];
     const effectiveCategory =
@@ -239,11 +244,12 @@ export default function App() {
   }, [filters, activeSub]);
 
   const activeFamilyLabel = useMemo(() => {
+    if (filters.brand) return filters.brand;
     if (activeSub) return activeSub.name;
     if (!filters.family) return "";
     const match = BROWSE_CATEGORIES.find((c) => c.id === filters.family);
     return match ? match.name : filters.family;
-  }, [filters.family, activeSub]);
+  }, [filters.brand, filters.family, activeSub]);
 
   const handleFilterChange = useCallback(
     (field, value) => {
@@ -254,6 +260,7 @@ export default function App() {
           next = {
             ...prev,
             sub: value,
+            brand: "",
             family: picked && !picked.catalogCategory ? picked.parentId : "",
             category:
               picked?.catalogCategory && picked.catalogCategory !== "all"
@@ -266,6 +273,7 @@ export default function App() {
             [field]: value,
             family: field === "family" ? value : "",
             sub: "",
+            brand: "",
           };
         } else {
           next = {
