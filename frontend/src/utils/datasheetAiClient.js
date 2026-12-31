@@ -35,7 +35,7 @@ export async function askDatasheetAi({
         code: data.code || "",
         error:
           data.error ||
-          "Unable to get a response from the Gemini Datasheet Assistant right now.",
+          "Unable to search the NAEMCON Datasheet Assistant right now.",
       };
     }
 
@@ -46,14 +46,14 @@ export async function askDatasheetAi({
         ok: false,
         status: 504,
         code: "TIMEOUT",
-        error: "Gemini request timed out. Please try again.",
+        error: "Catalog search timed out. Please try again.",
       };
     }
     return {
       ok: false,
       status: 0,
       code: "NETWORK_ERROR",
-      error: "Could not reach the Datasheet AI API endpoint.",
+      error: "Could not reach the Datasheet Assistant service.",
     };
   } finally {
     clearTimeout(timeoutId);

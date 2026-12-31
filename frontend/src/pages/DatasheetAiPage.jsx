@@ -104,9 +104,9 @@ export function DatasheetAiPage({
             <h1 className="m-0 text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-[#0B1929]">
               Datasheet Assistant
             </h1>
-            <p className="mx-auto m-0 mt-3 max-w-[50ch] text-[0.98rem] leading-[1.6] text-[#64748B]">
-              Look up verified package, electrical, temperature, and sourcing details by part
-              number.
+            <p className="mx-auto m-0 mt-3 max-w-[52ch] text-[0.98rem] leading-[1.6] text-[#64748B]">
+              Look up verified package, electrical, temperature, and sourcing details across our
+              NAEMCON product catalog.
             </p>
           </div>
 
@@ -158,7 +158,7 @@ export function DatasheetAiPage({
               disabled={!canSubmit || loading}
               className="btn-soft inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-[#1749AD] px-6 text-[0.88rem] font-medium text-white hover:bg-[#123B8C] disabled:bg-[#CBD5E1] disabled:text-[#64748B]"
             >
-              {loading ? "Asking..." : "Ask"}
+              {loading ? "Searching..." : "Ask"}
             </button>
           </form>
 
@@ -173,7 +173,7 @@ export function DatasheetAiPage({
 
           {loading && (
             <p className="m-0 mt-4 text-center text-[0.82rem] text-[#64748B]">
-              Checking verified catalog records with Gemini...
+              Searching NAEMCON catalog...
             </p>
           )}
 
@@ -196,10 +196,14 @@ export function DatasheetAiPage({
 
           {matchedProduct && results.length === 0 && (
             <p className="m-0 mt-5 text-center text-[0.82rem] text-[#475569]">
-              Selected:{" "}
-              <span className="tabular-mono font-semibold text-[#0B1929]">
+              In NAEMCON Catalog:{" "}
+              <a
+                href={`/products/${encodeURIComponent(matchedProduct.id)}`}
+                onClick={(e) => go(e, `/products/${encodeURIComponent(matchedProduct.id)}`)}
+                className="tabular-mono font-semibold text-[#1749AD] hover:underline"
+              >
                 {matchedProduct.partNumber}
-              </span>{" "}
+              </a>{" "}
               ({matchedProduct.name})
             </p>
           )}
@@ -223,16 +227,52 @@ export function DatasheetAiPage({
                 const pairs = (r.bullets || []).map(parseSpecPair);
                 const isKeyValueList =
                   pairs.length > 0 && pairs.every((item) => item !== null);
+                const catalogParts = Array.isArray(r.catalogParts) ? r.catalogParts : [];
+                const partLookup = new Map();
+                for (const p of products) {
+                  partLookup.set(p.partNumber.trim().toLowerCase(), {
+                    id: p.id,
+                    partNumber: p.partNumber,
+                    href: `/products/${encodeURIComponent(p.id)}`,
+                  });
+                }
+                for (const cp of catalogParts) {
+                  partLookup.set(String(cp.partNumber || "").trim().toLowerCase(), cp);
+                }
+                const linkedInBullets = new Set();
+                if (isKeyValueList) {
+                  for (const pair of pairs) {
+                    const hit = partLookup.get(pair.label.trim().toLowerCase());
+                    if (hit) linkedInBullets.add(hit.partNumber.trim().toLowerCase());
+                  }
+                }
+                const extraCatalogParts = catalogParts.filter(
+                  (cp) => !linkedInBullets.has(String(cp.partNumber || "").trim().toLowerCase())
+                );
+                const cleanSource = String(r.source || "")
+                  .replace(/\bgemini\b\s*[·:–—-]?\s*/gi, "")
+                  .trim();
+                const displaySource =
+                  r.inScope === false
+                    ? "Out of Scope"
+                    : cleanSource || "NAEMCON Catalog";
 
                 return (
                   <article
                     key={entry.id}
                     className="animate-page-enter border-t border-[#E2E8F0] pt-6"
                   >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h2 className="m-0 text-[1.06rem] font-semibold text-[#0B1929]">
-                        {r.title}
-                      </h2>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="m-0 text-[1.06rem] font-semibold text-[#0B1929]">
+                          {r.title}
+                        </h2>
+                        {r.inScope !== false && catalogParts.length > 0 && (
+                          <span className="inline-flex items-center rounded-full bg-[#EDF3FA] px-2.5 py-0.5 text-[0.7rem] font-medium text-[#1749AD] ring-1 ring-[#CBD8EA]">
+                            In NAEMCON Catalog
+                          </span>
+                        )}
+                      </div>
                       <span className="tabular-mono text-[0.74rem] text-[#64748B]">
                         {entry.part ? `${entry.part} · ` : ""}
                         {entry.question}
@@ -246,17 +286,32 @@ export function DatasheetAiPage({
                     {r.bullets?.length > 0 &&
                       (isKeyValueList ? (
                         <dl className="m-0 mt-5 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                          {pairs.map((pair, i) => (
-                            <div
-                              key={i}
-                              className="flex items-baseline justify-between gap-4 border-b border-[#F1F5F9] py-2.5 text-[0.84rem]"
-                            >
-                              <dt className="shrink-0 text-[#64748B]">{pair.label}</dt>
-                              <dd className="tabular-mono m-0 text-right font-medium text-[#0B1929]">
-                                {pair.value}
-                              </dd>
-                            </div>
-                          ))}
+                          {pairs.map((pair, i) => {
+                            const hitPart = partLookup.get(pair.label.trim().toLowerCase());
+                            return (
+                              <div
+                                key={i}
+                                className="flex items-baseline justify-between gap-4 border-b border-[#F1F5F9] py-2.5 text-[0.84rem]"
+                              >
+                                <dt className="shrink-0 text-[#64748B]">
+                                  {hitPart ? (
+                                    <a
+                                      href={hitPart.href}
+                                      onClick={(e) => go(e, hitPart.href)}
+                                      className="tabular-mono font-semibold text-[#1749AD] hover:underline"
+                                    >
+                                      {pair.label}
+                                    </a>
+                                  ) : (
+                                    pair.label
+                                  )}
+                                </dt>
+                                <dd className="tabular-mono m-0 text-right font-medium text-[#0B1929]">
+                                  {pair.value}
+                                </dd>
+                              </div>
+                            );
+                          })}
                         </dl>
                       ) : (
                         <ul className="m-0 mt-4 space-y-1.5 pl-4 text-[0.88rem] leading-[1.55] text-[#334155]">
@@ -266,11 +321,31 @@ export function DatasheetAiPage({
                         </ul>
                       ))}
 
+                    {extraCatalogParts.length > 1 && (
+                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                        <span className="text-[0.74rem] font-medium text-[#64748B]">
+                          On NAEMCON:
+                        </span>
+                        {extraCatalogParts.slice(0, 8).map((cp) => (
+                          <a
+                            key={cp.id}
+                            href={cp.href}
+                            onClick={(e) => go(e, cp.href)}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#F7F9FC] px-3 py-1 text-[0.75rem] font-medium text-[#1749AD] ring-1 ring-[#E2E8F0] transition-colors hover:bg-[#EDF3FA] hover:ring-[#CBD8EA]"
+                          >
+                            <span className="tabular-mono">{cp.partNumber}</span>
+                            {cp.package ? (
+                              <span className="text-[#64748B]">· {cp.package}</span>
+                            ) : null}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                       <p className="m-0 text-[0.75rem] text-[#94A3B8]">
-                        {r.source ? `${r.source}` : ""}
-                        {r.source && r.note ? " · " : ""}
-                        {r.note || ""}
+                        {displaySource}
+                        {r.note ? ` · ${r.note}` : ""}
                       </p>
                       {r.action && (
                         <a
