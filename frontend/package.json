@@ -1,0 +1,24 @@
+{
+  "name": "naemcon-semiconductor-store",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "NAEMCON Semiconductor — responsive React + Tailwind CSS semiconductor catalog with a blue, white, and brushed gold theme.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.3.5",
+    "vite": "^5.4.11"
+  }
+}
